@@ -96,7 +96,7 @@ export class IdempotentSendResult extends Error {
 	}
 }
 
-function createMimeMessage(params: SendParams): { from: string; to: string } {
+function createMimeMessage(params: SendParams): EmailMessage {
 	const fromAddr = extractAddress(params.from);
 	const fromName = extractName(params.from);
 
@@ -117,10 +117,7 @@ function createMimeMessage(params: SendParams): { from: string; to: string } {
 		`--${boundary}--`,
 	].join("\r\n");
 
-	const EM = EmailMessage as unknown as {
-		new (from: string, to: string, raw: ReadableStream | string): { from: string; to: string };
-	};
-	return new EM(fromAddr, params.to, rawEmail);
+	return new EmailMessage(fromAddr, params.to, rawEmail);
 }
 
 /** RFC 2047 encode a header value if it contains non-ASCII characters. */
