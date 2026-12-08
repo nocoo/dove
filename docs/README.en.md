@@ -58,7 +58,7 @@ git clone https://github.com/nocoo/dove.git
 cd dove
 bun install --frozen-lockfile
 bun run build
-bun run scripts/setup-ci-env.ts
+bun scripts/setup-ci-env.ts
 bunx wrangler dev --env test --env-file .env.test --port 7034
 ```
 
@@ -96,7 +96,7 @@ Build the static assets and prepare the test configuration before running HTTP a
 
 ```bash
 bun run build
-bun run scripts/setup-ci-env.ts
+bun scripts/setup-ci-env.ts
 bun run test:e2e:api
 bunx playwright install chromium
 bun run test:e2e:bdd
