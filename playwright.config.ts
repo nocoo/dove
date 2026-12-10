@@ -30,10 +30,13 @@ export default defineConfig({
 			"DEV_MODE=true",
 			"RESEND_API_KEY=re_test_placeholder_not_used",
 			"RESEND_FROM_DOMAIN=test.example.com",
-			"npx cf dev --mode test -- --host 127.0.0.1 --port 27034 --strictPort",
+			// Invoke vite directly (instead of `cf dev`, which spawns vite detached in a new
+			// process group that survives Playwright's SIGKILL teardown and holds stdio open).
+			"npx vite dev --mode test --host 127.0.0.1 --port 27034 --strictPort",
 		].join(" "),
 		port: 27034,
 		reuseExistingServer: !process.env.CI,
 		timeout: 60_000,
+		gracefulShutdown: { signal: "SIGTERM", timeout: 5_000 },
 	},
 });
