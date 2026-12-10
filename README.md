@@ -51,7 +51,7 @@ curl --fail-with-body https://dove.hexly.ai/api/webhook/PROJECT_ID/send \
 
 使用 Bun 安装依赖；CI 使用 Bun 1.3.11。HTTP 与浏览器测试中的 `npx` 命令还需要 Node.js / npm。
 
-**默认 `bun dev` 连接生产 D1。首次本地运行请显式使用 `--env test`，不要用默认环境初始化或迁移数据库。**
+**默认 `bun dev` 连接生产 D1。首次本地运行请显式使用 `--mode test`，不要用默认环境初始化或迁移数据库。**
 
 ```bash
 git clone https://github.com/nocoo/dove.git
@@ -59,7 +59,7 @@ cd dove
 bun install --frozen-lockfile
 bun run build
 bun scripts/setup-ci-env.ts
-bunx wrangler dev --env test --env-file .env.test --port 7034
+bunx cf dev --mode test -- --host 127.0.0.1 --port 7034 --strictPort
 ```
 
 `setup-ci-env.ts` 只在 `.env.test` 不存在时生成占位配置。已有文件需确认 `EMAIL_DRY_RUN=true`、`RESEND_DRY_RUN=true`，并按[本地开发指南](docs/04-development.md)检查其余测试值。启动后，在另一个终端初始化本地测试库，再打开 `http://localhost:7034`：
@@ -68,18 +68,18 @@ bunx wrangler dev --env test --env-file .env.test --port 7034
 curl --fail-with-body -X POST http://localhost:7034/api/db/init
 ```
 
-localhost 自动使用开发身份。UI 由 `dist/client` 提供，修改前端后需要重新运行 `bun run build`。
+localhost 自动使用开发身份。开发模式下由 Vite + `@cloudflare/vite-plugin` 实时提供前端资源；`bun run build`（`cf build`）会生成 `.cloudflare/output/v1/workers/default/`。
 
 本地演练发送时，让项目保持未选择服务商，使用占位 Resend 配置。当前 dry-run 开关只作用于这个旧版路径；已选择的 Resend 服务商和 Cloudflare 服务商不受这些开关保护。模板试发也遵循这一限制。
 
-| 路径 / 命令         | 用途                                     |
-| ------------------- | ---------------------------------------- |
-| `src/server/`       | Hono API、Access 验证、D1 查询与发送流程 |
-| `src/client/`       | Vite / React 管理界面                    |
-| `src/lib/`          | 共享类型、邮件模板与服务商实现           |
-| `bun run build`     | 将管理界面构建到 `dist/client`           |
-| `bun run typecheck` | TypeScript 检查                          |
-| `bun run lint`      | Biome 检查                               |
+| 路径 / 命令         | 用途                                        |
+| ------------------- | ------------------------------------------- |
+| `src/server/`       | Hono API、Access 验证、D1 查询与发送流程    |
+| `src/client/`       | Vite / React 管理界面                       |
+| `src/lib/`          | 共享类型、邮件模板与服务商实现              |
+| `bun run build`     | 使用 `cf build` 构建至 `.cloudflare/output` |
+| `bun run typecheck` | TypeScript 检查                             |
+| `bun run lint`      | Biome 检查                                  |
 
 `main` 的 CI 成功后，GitHub Release 工作流会自动构建并部署 Worker；版本标签也有部署入口。D1、Access 与邮件配置的准备见[开发与部署说明](docs/04-development.md)，仓库使用 GitHub CD 部署。
 
@@ -102,7 +102,7 @@ bunx playwright install chromium
 bun run test:e2e:bdd
 ```
 
-HTTP 测试自行启动端口 17034 的 Worker，初始化本地 D1 并验证测试标记；Playwright 使用端口 27034，覆盖仪表盘、项目与模板操作、日志和页面加载。两者都使用 `--env test` 与 `.env.test`，共用该 checkout 的本地测试库，按顺序运行。请使用生成的占位配置，并保持两个测试端口空闲。
+HTTP 测试自行启动临时端口的 `cf dev --mode test` 与隔离持久化目录，初始化本地 D1 并验证测试标记；Playwright 使用端口 27034，覆盖仪表盘、项目与模板操作、日志和页面加载。请使用生成的占位配置，并保持测试端口空闲。
 
 ## 技术栈
 

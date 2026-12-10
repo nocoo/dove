@@ -585,7 +585,7 @@ async function main(): Promise<void> {
 
 	if (isDryRun) {
 		console.log("   [dry-run] Would perform the above actions");
-		console.log("   [dry-run] Deploy is GitHub CD, not laptop wrangler");
+		console.log("   [dry-run] Deploy is GitHub CD, not laptop cf deploy");
 		console.log(`\n✅ Dry run complete for v${newVersion}`);
 		process.exit(0);
 	}
@@ -652,7 +652,7 @@ async function main(): Promise<void> {
 		}
 	}
 
-	console.log("   ⏳ Deploy is GitHub CD. Do not wrangler deploy.");
+	console.log("   ⏳ Deploy is GitHub CD. Do not run cf deploy locally.");
 
 	// Summary
 	console.log(`\n${"=".repeat(50)}`);

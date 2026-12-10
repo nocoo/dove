@@ -18,8 +18,8 @@
 .DS_Store
 *.pem
 
-# wrangler
-.wrangler/
+# cloudflare
+.cloudflare/
 
 # debug
 npm-debug.log*
@@ -46,6 +46,7 @@ e2e/bdd/.tmp/
 .superset/
 dist/
 
-# Wrangler local secrets
+# Local dev secrets
 .dev.vars
 .dev.vars.*
+!.dev.vars.example

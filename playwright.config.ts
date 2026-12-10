@@ -6,8 +6,8 @@ import { defineConfig } from "@playwright/test";
  * Uses port 27034 (isolated from dev=7034 and L2=17034).
  * Auth is bypassed via localhost detection (no CF Access on localhost).
  *
- * D1 isolation: wrangler --env test uses dove-db-test (local SQLite in dev,
- * separate database_id from production). Email sending is disabled via
+ * D1 isolation: `cf dev --mode test` uses dove-db-test (local SQLite in dev,
+ * separate database id from production). Email sending is disabled via
  * EMAIL_DRY_RUN + RESEND_DRY_RUN env vars.
  */
 export default defineConfig({
@@ -30,7 +30,7 @@ export default defineConfig({
 			"DEV_MODE=true",
 			"RESEND_API_KEY=re_test_placeholder_not_used",
 			"RESEND_FROM_DOMAIN=test.example.com",
-			"npx wrangler dev --env test --env-file .env.test --port 27034",
+			"npx cf dev --mode test -- --host 127.0.0.1 --port 27034 --strictPort",
 		].join(" "),
 		port: 27034,
 		reuseExistingServer: !process.env.CI,

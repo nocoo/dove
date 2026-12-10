@@ -4,6 +4,8 @@ import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { Miniflare } from "miniflare";
+import cloudflareConfig from "../cloudflare.config";
 import {
 	assertOwnedRun,
 	assertTestMarker,
@@ -69,16 +71,25 @@ async function main(): Promise<void> {
 			}),
 	);
 	validateTestEnvironment(values, process.env);
-	const original = Bun.TOML.parse(readFileSync(join(ROOT, "wrangler.toml"), "utf8")) as {
-		main: string;
-		compatibility_date: string;
-		env?: { test?: { d1_databases?: { binding: string; remote?: boolean }[] } };
-	};
-	const bindings = original.env?.test?.d1_databases;
-	if (bindings?.length !== 1 || bindings[0]?.binding !== "DB" || bindings[0].remote !== false)
+	const testConfig =
+		typeof cloudflareConfig === "function"
+			? await cloudflareConfig({ mode: "test", command: "dev" })
+			: cloudflareConfig;
+	const dbBinding = testConfig.worker?.env?.DB;
+	if (
+		!dbBinding ||
+		typeof dbBinding !== "object" ||
+		!("type" in dbBinding) ||
+		dbBinding.type !== "d1" ||
+		dbBinding.dev?.remote !== false
+	)
 		throw new Error("The test environment must explicitly declare one local DB binding");
-	const entry = realpathSync(resolve(ROOT, original.main));
-	const assets = realpathSync(resolve(ROOT, "dist/client"));
+	const entrypoint =
+		typeof testConfig.worker?.entrypoint === "string"
+			? testConfig.worker.entrypoint
+			: "src/server/index.ts";
+	const entry = realpathSync(resolve(ROOT, entrypoint));
+	const assets = realpathSync(resolve(ROOT, ".cloudflare/output/v1/workers/default/assets"));
 	if (!entry.startsWith(`${ROOT}/`) || !assets.startsWith(`${ROOT}/`))
 		throw new Error("Test inputs must remain inside the owned checkout");
 	const parent = realpathSync(tmpdir());
@@ -99,7 +110,6 @@ async function main(): Promise<void> {
 		writeFileSync(join(directory, "owner"), runId, { mode: 0o600, flag: "wx" });
 		assertOwnedRun(directory, parent, runId);
 		owned = true;
-		const config = join(directory, "wrangler.json");
 		const persist = join(directory, "persist");
 		const database = `dove-l2-${runId}`;
 		const testValues = {
@@ -113,25 +123,6 @@ async function main(): Promise<void> {
 			DEV_USER: "test@example.test",
 			ENVIRONMENT: "test",
 		};
-		writeFileSync(
-			config,
-			JSON.stringify({
-				name: "dove-l2",
-				main: entry,
-				compatibility_date: original.compatibility_date,
-				assets: {
-					directory: assets,
-					binding: "ASSETS",
-					run_worker_first: ["/api/*"],
-					not_found_handling: "single-page-application",
-				},
-				d1_databases: [
-					{ binding: "DB", database_name: database, database_id: runId, remote: false },
-				],
-				vars: testValues,
-			}),
-			{ mode: 0o600, flag: "wx" },
-		);
 		const env = Object.fromEntries(
 			Object.entries(process.env).filter(([key]) =>
 				["PATH", "HOME", "TMPDIR", "LANG", "LC_ALL", "SystemRoot"].includes(key),
@@ -140,50 +131,60 @@ async function main(): Promise<void> {
 		Object.assign(env, testValues, {
 			PORT: String(port),
 			DOVE_TEST_RUN_ID: runId,
+			DOVE_L2_DB_NAME: database,
+			DOVE_L2_DB_ID: runId,
+			CF_PERSIST_TO: persist,
 			XDG_CONFIG_HOME: join(directory, "config"),
-			WRANGLER_SEND_METRICS: "false",
 			CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: "false",
 		});
-		const wrangler = ["node", join(ROOT, "node_modules/wrangler/bin/wrangler.js")];
+		const cfBin = join(ROOT, "node_modules/.bin/cf");
 		assertOwnedRun(directory, parent, runId);
 		databaseAttempted = true;
-		await runCommand(
-			[
-				...wrangler,
-				"d1",
-				"execute",
-				database,
-				"--local",
-				"--config",
-				config,
-				"--persist-to",
-				persist,
-				"--command",
-				`CREATE TABLE _test_marker (key TEXT PRIMARY KEY, value TEXT NOT NULL); INSERT INTO _test_marker VALUES ('env','test'),('run_id','${runId}');`,
+		const mf = new Miniflare({
+			resourcePersistencePath: join(persist, "v3"),
+			workers: [
+				{
+					config: {
+						name: "dove-l2-seed",
+						compatibilityDate: "2026-04-01",
+						env: {
+							DB: { type: "d1", id: runId },
+						},
+						manifest: {
+							mainModule: "index.mjs",
+							modules: {
+								"index.mjs": {
+									type: "esm",
+									contents: "export default { fetch() { return new Response('ok'); } };",
+								},
+							},
+						},
+					},
+				},
 			],
-			directory,
-			env,
-			controller.signal,
-			60_000,
-		);
+		});
+		try {
+			const db = await mf.getD1Database("DB");
+			await db.exec(
+				`CREATE TABLE _test_marker (key TEXT PRIMARY KEY, value TEXT NOT NULL); INSERT INTO _test_marker VALUES ('env','test'),('run_id','${runId}');`,
+			);
+		} finally {
+			await mf.dispose();
+		}
 		server = spawn(
-			"node",
+			cfBin,
 			[
-				...wrangler.slice(1),
 				"dev",
-				"--local",
-				"--config",
-				config,
-				"--persist-to",
-				persist,
-				"--ip",
+				"--mode",
+				"test",
+				"--",
+				"--host",
 				"127.0.0.1",
 				"--port",
 				String(port),
-				"--inspector-port",
-				"0",
+				"--strictPort",
 			],
-			{ cwd: directory, env, stdio: "inherit", detached: true },
+			{ cwd: ROOT, env, stdio: "inherit", detached: true },
 		);
 		let startError: Error | undefined;
 		server.on("error", (error) => {
@@ -193,7 +194,7 @@ async function main(): Promise<void> {
 		while (Date.now() < deadline) {
 			controller.signal.throwIfAborted();
 			if (startError || server.exitCode !== null || server.signalCode !== null)
-				throw startError ?? new Error("Owned Wrangler exited before readiness");
+				throw startError ?? new Error("Owned cf dev exited before readiness");
 			let response: Response;
 			try {
 				response = await fetch(`${origin}/api/db/init/marker`, {

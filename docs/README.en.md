@@ -51,7 +51,7 @@ Retrying the same content and idempotency key within a project returns the exist
 
 Install dependencies with Bun; CI uses Bun 1.3.11. The `npx` commands used by HTTP and browser tests also require Node.js / npm.
 
-**The default `bun dev` connects to production D1. For an initial local setup, explicitly use `--env test`; do not initialize or migrate the database through the default environment.**
+**The default `bun dev` connects to production D1. For an initial local setup, explicitly use `--mode test`; do not initialize or migrate the database through the default environment.**
 
 ```bash
 git clone https://github.com/nocoo/dove.git
@@ -59,7 +59,7 @@ cd dove
 bun install --frozen-lockfile
 bun run build
 bun scripts/setup-ci-env.ts
-bunx wrangler dev --env test --env-file .env.test --port 7034
+bunx cf dev --mode test -- --host 127.0.0.1 --port 7034 --strictPort
 ```
 
 `setup-ci-env.ts` generates placeholder configuration only when `.env.test` does not exist. For an existing file, confirm `EMAIL_DRY_RUN=true` and `RESEND_DRY_RUN=true`, and check the other test values in the [local development guide](04-development.md). Once the Worker starts, initialize the local test database in another terminal and open `http://localhost:7034`:
@@ -68,18 +68,18 @@ bunx wrangler dev --env test --env-file .env.test --port 7034
 curl --fail-with-body -X POST http://localhost:7034/api/db/init
 ```
 
-Localhost automatically uses the development identity. The UI is served from `dist/client`; run `bun run build` again after frontend changes.
+Localhost automatically uses the development identity. In dev mode Vite + `@cloudflare/vite-plugin` serves the UI live; `bun run build` (`cf build`) writes Build Output v1 to `.cloudflare/output/v1/workers/default/`.
 
 For local sending exercises, leave the project's provider unselected and use the placeholder Resend configuration. The current dry-run switches apply only to this legacy path. Selected Resend providers and Cloudflare providers are not protected by these switches. Template test sends have the same limitation.
 
-| Path / command      | Purpose                                                     |
-| ------------------- | ----------------------------------------------------------- |
-| `src/server/`       | Hono API, Access verification, D1 queries, and sending flow |
-| `src/client/`       | Vite / React dashboard                                      |
-| `src/lib/`          | Shared types, email templates, and provider implementations |
-| `bun run build`     | Build the dashboard into `dist/client`                      |
-| `bun run typecheck` | TypeScript checks                                           |
-| `bun run lint`      | Biome checks                                                |
+| Path / command      | Purpose                                                          |
+| ------------------- | ---------------------------------------------------------------- |
+| `src/server/`       | Hono API, Access verification, D1 queries, and sending flow      |
+| `src/client/`       | Vite / React dashboard                                           |
+| `src/lib/`          | Shared types, email templates, and provider implementations      |
+| `bun run build`     | Build the Worker and UI into `.cloudflare/output` via `cf build` |
+| `bun run typecheck` | TypeScript checks                                                |
+| `bun run lint`      | Biome checks                                                     |
 
 After CI succeeds on `main`, the GitHub Release workflow builds and deploys the Worker automatically. Version tags have a deployment path as well. See the [development and deployment guide](04-development.md) for D1, Access, and email prerequisites. This repository deploys through GitHub CD.
 
@@ -102,7 +102,7 @@ bunx playwright install chromium
 bun run test:e2e:bdd
 ```
 
-The HTTP runner starts its own Worker on port 17034, initializes local D1, and verifies its test marker. Playwright uses port 27034 and covers the dashboard, project and template operations, logs, and page loading. Both use `--env test` and `.env.test`, sharing the checkout's local test database, so run them sequentially. Use the generated placeholder configuration and keep both test ports free.
+The HTTP runner starts its own `cf dev --mode test` on an ephemeral port with an isolated persistence directory, initializes local D1, and verifies its test marker. Playwright uses port 27034 and covers the dashboard, project and template operations, logs, and page loading. Use the generated placeholder configuration and keep the test port free.
 
 ## Stack
 

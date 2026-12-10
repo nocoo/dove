@@ -80,7 +80,7 @@
 			"!**/node_modules",
 			"!**/dist",
 			"!**/coverage",
-			"!**/.wrangler",
+			"!**/.cloudflare",
 			"!**/e2e",
 			"!**/bun.lock",
 			"!**/*.d.ts",

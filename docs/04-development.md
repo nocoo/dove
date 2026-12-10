@@ -2,20 +2,20 @@
 
 ## 当前结构
 
-Vite 将 `src/client/` 的 React 管理界面构建到 `dist/client`。Cloudflare Workers Static Assets 提供页面，`/api/*` 先进入 `src/server/index.ts` 的 Hono API。数据直接读写 D1；发送请求在 Worker 内调用邮件服务商。
+`cf build`（基于 Vite + `@cloudflare/vite-plugin`）将 `src/client/` 的 React 管理界面与 `src/server/index.ts` 的 Hono API 一并构建到 `.cloudflare/output/v1/workers/default/`。Cloudflare Workers Static Assets 提供页面，`/api/*` 先进入 Hono API。数据直接读写 D1；发送请求在 Worker 内调用邮件服务商。
 
-| 入口                         | 端口  | 数据库                                          |
-| ---------------------------- | ----- | ----------------------------------------------- |
-| 默认 `bun dev`               | 7034  | `dove-db`，配置了 `remote = true`，连接生产数据 |
-| 本文的 `--env test` 本地开发 | 7034  | 本地 `dove-db-test`                             |
-| `bun run test:e2e:api`       | 17034 | 同一 checkout 的本地 `dove-db-test`             |
-| `bun run test:e2e:bdd`       | 27034 | 同一 checkout 的本地 `dove-db-test`             |
+| 入口                          | 端口     | 数据库                                              |
+| ----------------------------- | -------- | --------------------------------------------------- |
+| 默认 `bun dev` (`cf dev`)     | 7034     | `dove-db`，配置了 `dev.remote = true`，连接生产数据 |
+| 本文的 `--mode test` 本地开发 | 7034     | 本地 `dove-db-test`                                 |
+| `bun run test:e2e:api`        | 临时端口 | 临时 `CF_PERSIST_TO` 目录下的隔离本地 SQLite        |
+| `bun run test:e2e:bdd`        | 27034    | 同一 checkout 的本地 `dove-db-test`                 |
 
-端口不同不代表本地 D1 分离。测试环境只存放可丢弃的演练记录，开发和测试按顺序使用。保持 `--env test`，不要添加 `--persist-to`，也不要通过默认环境执行初始化、迁移或清空操作。
+测试环境只存放可丢弃的演练记录。保持 `--mode test`，不要通过默认环境执行初始化、迁移或清空操作。
 
 ## 首次本地运行
 
-准备 Bun、Node.js / npm。仓库 CI 使用 Bun 1.3.11，测试脚本通过 `npx` 启动 Wrangler 和 Playwright。
+准备 Bun、Node.js / npm。仓库 CI 使用 Bun 1.3.11，测试脚本通过 `cf` CLI 和 Playwright 启动本地服务。
 
 ```bash
 bun install --frozen-lockfile
@@ -35,10 +35,10 @@ RESEND_API_KEY=re_ci_placeholder_not_real
 RESEND_FROM_DOMAIN=test.example.com
 ```
 
-前两项供 HTTP 测试脚本读取；D1 绑定由 `wrangler.toml` 的 `env.test` 决定。显式 `--env-file .env.test` 选择测试值，不依赖默认 `.dev.vars`。
+前两项供 HTTP 测试脚本读取；D1 绑定与测试环境变量由 `cloudflare.config.ts` 的 `ctx.mode === "test"` 分支决定。
 
 ```bash
-bunx wrangler dev --env test --env-file .env.test --port 7034
+bunx cf dev --mode test -- --host 127.0.0.1 --port 7034 --strictPort
 ```
 
 Worker 启动后，在另一个终端执行：
@@ -79,11 +79,11 @@ curl --fail-with-body http://localhost:7034/api/live
 
 ## 部署前提
 
-部署使用 [GitHub Release 工作流](../.github/workflows/release.yml)。`main` 的 CI 成功后部署 CI 验证过的提交；版本标签或带标签的手动工作流也可部署。仓库约定通过 GitHub CD 发布，不在本机运行 `wrangler deploy`。
+部署使用 [GitHub Pipeline 工作流](../.github/workflows/pipeline.yml)（`deploy-cli: cf`）。`main` 的 CI 成功后自动部署 CI 验证过的 `.cloudflare/output` 产物；仓库约定通过 GitHub CD 发布，不在本机运行生产 `cf deploy`（本地仅运行 `bun run deploy:check` 即 `cf deploy --prebuilt --dry-run`）。
 
 自行部署前需要准备：
 
-- 自己账号下的 D1 数据库与 Worker 域名，并调整 `wrangler.toml` 的生产绑定。新库结构见 [`src/server/schema.sql`](../src/server/schema.sql)，旧库变更见 [`migrations/`](../migrations/)；Release 工作流不会自动初始化或迁移数据库。
+- 自己账号下的 D1 数据库与 Worker 域名，并调整 `cloudflare.config.ts` 的生产绑定。新库结构见 [`src/server/schema.sql`](../src/server/schema.sql)，旧库变更见 [`migrations/`](../migrations/)；部署工作流不会自动初始化或迁移数据库。
 - GitHub 的 `production` 环境及工作流使用的 `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`。
 - Cloudflare Access 应用与允许访问的用户策略，以及 Worker 中的 `CF_ACCESS_TEAM_DOMAIN`、`CF_ACCESS_AUD`。team domain 使用 `example.cloudflareaccess.com` 形式，不带协议前缀。生产不启用 `DEV_MODE`。
 - 可用的 Resend 配置或 Cloudflare Email Routing 发送绑定。新建 Provider 后仍需在项目中选择它；使用旧版方式时配置 `RESEND_API_KEY`、`RESEND_FROM_DOMAIN`。

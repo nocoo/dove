@@ -1,7 +1,7 @@
 /**
  * Playwright global setup — initialize D1 schema before tests.
  *
- * When using local D1 (wrangler dev without remote=true), the database
+ * When using local D1 (cf dev --mode test with dev.remote = false), the database
  * starts empty. This calls POST /api/db/init to create all tables
  * (idempotent, uses CREATE IF NOT EXISTS).
  */

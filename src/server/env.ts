@@ -5,7 +5,7 @@ export interface Env {
 
 	EMAIL: SendEmail;
 
-	// Secrets (set via `wrangler secret put`)
+	// Secrets (set via `cf workers secrets update <KEY> --worker dove`)
 	RESEND_API_KEY: string;
 	RESEND_FROM_DOMAIN?: string;
 

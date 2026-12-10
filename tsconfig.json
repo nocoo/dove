@@ -22,6 +22,6 @@
 			"@/*": ["./src/*"]
 		}
 	},
-	"include": ["**/*.ts", "**/*.tsx", "**/*.mts"],
+	"include": ["**/*.ts", "**/*.tsx", "**/*.mts", ".cloudflare/types/index.d.ts"],
 	"exclude": ["node_modules", "worker", "worker-email", "scripts", "e2e"]
 }
