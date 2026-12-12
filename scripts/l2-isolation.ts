@@ -73,27 +73,35 @@ export async function stopOwnedProcessGroup(server: ChildProcess): Promise<void>
 		try {
 			process.kill(-pid, signal);
 		} catch (error) {
-			if ((error as NodeJS.ErrnoException).code !== "ESRCH") throw error;
+			const code = (error as NodeJS.ErrnoException).code;
+			// macOS returns EPERM when the group only holds exiting/zombie processes.
+			if (code !== "ESRCH" && code !== "EPERM") throw error;
 		}
 	};
-	const alive = () => {
+	const probe = (): "alive" | "gone" | Error => {
 		try {
 			process.kill(-pid, 0);
-			return true;
+			return "alive";
 		} catch (error) {
-			if ((error as NodeJS.ErrnoException).code === "ESRCH") return false;
+			const code = (error as NodeJS.ErrnoException).code;
+			if (code === "ESRCH") return "gone";
+			if (code === "EPERM") return error as Error;
 			throw error;
 		}
 	};
 	const waitUntil = async (deadline: number) => {
-		while (alive() && Date.now() < deadline) await new Promise((accept) => setTimeout(accept, 25));
+		while (probe() !== "gone" && Date.now() < deadline)
+			await new Promise((accept) => setTimeout(accept, 25));
 	};
 	kill("SIGTERM");
 	await waitUntil(Date.now() + 5_000);
-	if (alive()) {
+	if (probe() !== "gone") {
 		kill("SIGKILL");
 		await waitUntil(Date.now() + 2_000);
 	}
-	if (alive()) throw new Error("Owned process group did not exit; preserve its test state");
+	const status = probe();
+	if (status === "alive")
+		throw new Error("Owned process group did not exit; preserve its test state");
+	if (status !== "gone") throw status;
 	await exited;
 }
