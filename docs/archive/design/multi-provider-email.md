@@ -219,8 +219,7 @@ export interface EmailProvider {
 // src/lib/email/provider.ts
 
 export type ProviderConfig =
-	| { type: "resend"; api_key: string }
-	| { type: "cloudflare"; worker_url: string; api_key: string };
+	{ type: "resend"; api_key: string } | { type: "cloudflare"; worker_url: string; api_key: string };
 
 export function createProvider(config: ProviderConfig): EmailProvider {
 	switch (config.type) {
