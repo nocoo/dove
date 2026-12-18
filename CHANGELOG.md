@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## v0.5.10
+
+### Changed
+
+- Bumped `nocoo/base-ci` pin to `v2026.27` (`a8a3184`) for Node.js `26.15.1` (CVE-2026-143945).
+
 ## v0.5.9
 
 ### Changed
