@@ -6,6 +6,7 @@
  */
 
 import { generateId } from "@/lib/id";
+
 import { execute, query, queryOne } from "./d1";
 
 export type { TemplateVariable } from "@/lib/types/template";

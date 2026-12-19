@@ -7,6 +7,7 @@
  */
 
 import { generateId } from "@/lib/id";
+
 import { execute, query, queryOne } from "./d1";
 
 export type { EmailProviderRecord, EmailProviderType } from "@/lib/types/email-provider";

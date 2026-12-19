@@ -1,4 +1,5 @@
 import { EmailMessage } from "cloudflare:email";
+
 import type { EmailProvider, SendParams, SendResult } from "../provider";
 
 export class CloudflareProvider implements EmailProvider {

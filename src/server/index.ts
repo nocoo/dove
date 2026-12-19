@@ -5,6 +5,7 @@
  */
 
 import { Hono } from "hono";
+
 import type { Env } from "./env";
 import { APP_VERSION } from "./lib/version";
 import { authSession } from "./middleware/auth-session";

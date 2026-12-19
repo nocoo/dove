@@ -16,9 +16,9 @@
  *       file would silently open up the whitelist for fresh DBs.
  */
 
+import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, test } from "vitest";
 
 function extractCreateProjectsBody(source: string): string {
 	// Match `CREATE TABLE [IF NOT EXISTS] projects (...);` greedily up to

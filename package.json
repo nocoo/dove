@@ -2,37 +2,33 @@
 	"name": "dove",
 	"version": "0.5.10",
 	"private": true,
+	"packageManager": "bun@1.5.0",
 	"scripts": {
 		"dev": "cf dev",
 		"build": "cf build",
 		"deploy": "cf deploy --prebuilt",
 		"deploy:check": "cf deploy --prebuilt --dry-run",
 		"cf:typegen": "cf workers types",
-		"lint": "biome check --error-on-warnings .",
-		"lint:fix": "biome check --write .",
-		"test": "vitest run",
-		"test:webhook": "vitest run src/server/__tests__/isolated/",
-		"test:coverage": "vitest run --coverage",
+		"lint": "bun lint --no-script --max-warnings=0",
+		"lint:fix": "bun lint --no-script --fix",
+		"format": "bun fmt --check --no-script",
+		"format:write": "bun fmt --no-script",
+		"check": "bun fmt --check --no-script && bun lint --no-script --max-warnings=0 && bun run typecheck",
+		"test": "bun test --parallel",
+		"test:webhook": "bun test --parallel src/server/__tests__/isolated/",
+		"test:coverage": "bun test --parallel --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage",
 		"test:e2e": "bun run scripts/run-e2e.ts",
 		"test:e2e:api": "bun run scripts/run-e2e.ts",
-		"test:e2e:bdd": "npx playwright test",
-		"typecheck": "cf workers types && tsc --noEmit",
-		"lint:staged": "lint-staged",
+		"test:e2e:bdd": "bunx playwright test",
+		"typecheck": "cf workers types && bun check --no-script",
 		"gate:security": "bun run scripts/gate-security.ts",
 		"gate:secrets": "bun run scripts/gate-security.ts --secrets",
 		"gate:deps": "bun run scripts/gate-security.ts --deps",
 		"gate:routes": "bun run scripts/check-route-coverage.ts",
 		"gate:pages": "bun run scripts/check-page-coverage.ts",
-		"release": "bun run scripts/release.ts",
-		"prepare": "husky"
-	},
-	"lint-staged": {
-		"*.{ts,tsx,js,jsx,json,css,mjs}": [
-			"biome check --error-on-warnings --no-errors-on-unmatched"
-		]
+		"release": "bun run scripts/release.ts"
 	},
 	"trustedDependencies": [
-		"@biomejs/biome",
 		"esbuild",
 		"workerd"
 	],
@@ -53,27 +49,18 @@
 		"zod": "4.6.7"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.11",
 		"@cloudflare/vite-plugin": "2.0.3",
 		"@cloudflare/workers-types": "5.20261203.1",
-		"@happy-dom/global-registrator": "21.0.4",
 		"@playwright/test": "1.66.0",
 		"@tailwindcss/postcss": "4.3.5",
-		"@testing-library/react": "^16.3.3",
-		"@testing-library/user-event": "14.6.15",
-		"@types/bun": "1.4.5",
+		"@types/bun": "1.5.0",
 		"@types/node": "26.6.12",
 		"@types/react": "19.3.4",
 		"@types/react-dom": "19.3.0",
 		"@vitejs/plugin-react": "6.3.1",
-		"@vitest/coverage-v8": "5.1.2",
 		"cf": "1.1.0",
-		"husky": "^9.1.7",
-		"lint-staged": "17.7.0",
 		"tailwindcss": "4.3.5",
-		"typescript": "7.0.2",
-		"vite": "8.4.2",
-		"vitest": "5.1.2"
+		"vite": "8.4.2"
 	},
 	"overrides": {
 		"vite": "8.4.2",
@@ -81,7 +68,6 @@
 		"brace-expansion": "^5.0.6",
 		"ws": "^8.23.0",
 		"esbuild": "^0.28.1",
-		"happy-dom": "^21.0.4",
 		"undici": "^7.30.1",
 		"sharp": "0.35.5",
 		"source-map-js": "1.2.2",

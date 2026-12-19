@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "bun:test";
+
 import { ResendProvider } from "@/lib/email/providers/resend";
 
 describe("ResendProvider", () => {

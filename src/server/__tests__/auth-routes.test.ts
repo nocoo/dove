@@ -1,5 +1,7 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from "bun:test";
+
 import { Hono } from "hono";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+
 import type { Env } from "../env";
 import { AUTHOR_PROFILE_URL } from "../lib/author-profile";
 import { DEV_USER } from "../middleware/auth-session";

@@ -1,4 +1,5 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "bun:test";
+
 import type { Project } from "../lib/db/projects";
 import { checkQuota } from "../lib/email/quota";
 

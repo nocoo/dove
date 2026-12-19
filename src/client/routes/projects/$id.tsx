@@ -30,6 +30,7 @@ import {
 } from "@nocoo/basalt/icons";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
+
 import { ProjectDetailSkeleton } from "@/components/skeletons";
 
 interface Project {

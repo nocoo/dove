@@ -8,8 +8,8 @@ import {
 	ChartFrame,
 	ChartLegend,
 	ChartTooltipContent,
-	GRID_PROPS,
 	getChartColor,
+	GRID_PROPS,
 } from "@nocoo/basalt/components/chart";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 

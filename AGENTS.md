@@ -5,7 +5,8 @@ Docs: [README](README.md) · [Dev & Deploy](docs/04-development.md) · [CHANGELO
 
 ## Commands & Pitfalls
 
-- `bun install --frozen-lockfile` restores `.husky/`; `bun run scripts/setup-ci-env.ts` seeds `.env.test` if absent.
+- `bun install --frozen-lockfile`; `git config core.hooksPath .githooks` activates zero-dep hooks; `bun run scripts/setup-ci-env.ts` seeds `.env.test` if absent.
+- Bun 1.5 native toolchain (`bunfig.toml`): `bun run check` (`bun fmt --check --no-script && bun lint --no-script --max-warnings=0 && bun run typecheck`), `bun run test:coverage` (`bun test` + `src/__tests__/preload.ts` for `cloudflare:email`).
 - Cloudflare CLI (`cf@1.0.0`) + Build Output v1 (`cloudflare.config.ts`, `.cloudflare/output/v1/workers/default/`):
   - `bun run dev` (`cf dev`) runs on `127.0.0.1:7034` against prod D1 (`dev.remote = true`); for local test dev use `bunx cf dev --mode test -- --host 127.0.0.1 --port 7034 --strictPort`.
   - `bun run cf:typegen` (`cf workers types`) emits `.cloudflare/types/index.d.ts` (included in `bun run typecheck`).
@@ -27,8 +28,10 @@ Docs: [README](README.md) · [Dev & Deploy](docs/04-development.md) · [CHANGELO
 
 Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.yml)).
 
+- `L1` coverage gate: `bun test` LCOV omits `BRF/BRH` branch records and ignores `/* v8 ignore */`; `base-ci` `bun-test` enforces aggregate `LF/LH >= 90%` and `FNF/FNH >= 90%` plus `source-globs` unimported-file check.
+- `S2` lint gaps vs Biome: `bun lint` lacks CSS/HTML rules (`css/*`, `html/*`), `performance/noDelete`, and `security/noSecrets` (covered by `G1` `gitleaks`).
 - `L2`: `N/A` (no `vitest-pool-workers` suite); `L4` per-run persistence isolation: `planned`.
-- `.husky/`: `pre-commit` runs `S1/S2/G1/L1` + `gate:routes`/`gate:pages`; `pre-push` runs `L3` + `G2` (pushed-ref isolation `planned`).
+- `.githooks/`: `pre-commit` runs `gitleaks git --staged`, `bun fmt --staged`, `bun lint --staged`, and index snapshot `typecheck`/`gate:routes`/`gate:pages`/`test:coverage`; `pre-push` runs `L3` + `G2` (pushed-ref isolation `planned`).
 
 ## Resources & Isolation
 

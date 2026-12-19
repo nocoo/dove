@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import type { EmailProviderRecord } from "../lib/db/email-providers";
 import type { Project } from "../lib/db/projects";
 import { parsePagination } from "../lib/pagination";

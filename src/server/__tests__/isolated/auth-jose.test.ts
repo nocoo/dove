@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "bun:test";
 
 // Mock jose so we can drive jwtVerify outcomes without a real JWKS.
 const mockJwtVerify = vi.fn();

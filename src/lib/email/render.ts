@@ -7,6 +7,7 @@
 
 import { decodeHTML } from "entities";
 import { marked } from "marked";
+
 import type { TemplateVariable } from "@/lib/types/template";
 
 /** HTML escape a string to prevent XSS via template variables. */

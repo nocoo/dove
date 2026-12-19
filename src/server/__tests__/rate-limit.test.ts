@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "bun:test";
+
 import { acquireAddressLock, releaseAddressLock } from "../lib/email/rate-limit";
 
 /**
@@ -101,6 +102,10 @@ beforeEach(() => {
 		...crypto,
 		randomUUID: () => `test-uuid-${++uuidCounter}`,
 	});
+});
+
+afterEach(() => {
+	vi.unstubAllGlobals();
 });
 
 describe("rate-limit: acquireAddressLock", () => {

@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import pkg from "../../../package.json" with { type: "json" };
 import { APP_VERSION } from "../lib/version";
 

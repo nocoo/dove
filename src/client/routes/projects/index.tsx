@@ -2,6 +2,7 @@ import { Button, toast } from "@nocoo/basalt";
 import { ArrowRight, FolderKanban, Loader2, Mail, Plus } from "@nocoo/basalt/icons";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
+
 import { ProjectsListSkeleton } from "@/components/skeletons";
 
 interface ProjectSummary {

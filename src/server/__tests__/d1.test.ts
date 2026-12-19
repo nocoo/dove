@@ -1,7 +1,8 @@
 /**
  * Tests for D1 native binding wrapper.
  */
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "bun:test";
+
 import { batch, execute, query, queryOne } from "../lib/db/d1";
 
 // Create a vi D1Result for testing

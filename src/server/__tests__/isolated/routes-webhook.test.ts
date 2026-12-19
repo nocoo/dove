@@ -1,5 +1,7 @@
+import { beforeEach, describe, expect, test, vi } from "bun:test";
+
 import { Hono } from "hono";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+
 import { IdempotentSendResult } from "../../../lib/email/providers/cloudflare";
 import type { Env } from "../../env";
 import type { Project } from "../../lib/db/projects";

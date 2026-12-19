@@ -1,4 +1,5 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "bun:test";
+
 import type { Env } from "../env";
 import type { EmailProviderRecord } from "../lib/db/email-providers";
 import {
@@ -71,16 +72,16 @@ describe("server provider", () => {
 			const SECRET = "re_supersecret_should_never_appear_anywhere_xyz";
 			// Empty api_key still triggers the 'missing api_key' / Zod rejection.
 			// Pre-include the secret in the config to detect verbatim echoes.
+			let caught: unknown;
 			try {
 				parseProviderConfig(
 					makeProvider({ config: JSON.stringify({ api_key: "", _other: SECRET }) }),
 				);
-				// Should have thrown.
-				expect.fail("parseProviderConfig must throw on empty api_key");
 			} catch (e) {
-				const msg = (e as Error).message;
-				expect(msg).not.toContain(SECRET);
+				caught = e;
 			}
+			expect(caught).toBeInstanceOf(Error);
+			expect((caught as Error).message).not.toContain(SECRET);
 			// Non-empty but with a secret-looking value — if Zod accepts it,
 			// we have no rejection path. Use an invalid TYPE to force throw.
 			try {

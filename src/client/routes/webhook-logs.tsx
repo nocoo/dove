@@ -8,6 +8,7 @@ import {
 } from "@nocoo/basalt/components/select";
 import { ChevronLeft, ChevronRight, Loader2, ScrollText, X } from "@nocoo/basalt/icons";
 import { useCallback, useEffect, useMemo, useState } from "react";
+
 import { LogTableSkeleton } from "@/components/skeletons";
 import { SortHeader } from "@/components/sort-header";
 import { generatePageNumbers } from "@/lib/pagination";
@@ -122,8 +123,8 @@ export function WebhookLogsPage() {
 	const sortedLogs = useMemo(() => {
 		if (!logs) return null;
 		return [...logs].sort((a, b) => {
-			let aVal: string | number = "";
-			let bVal: string | number = "";
+			let aVal: string | number;
+			let bVal: string | number;
 
 			switch (sortKey) {
 				case "status_code":

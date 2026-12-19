@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { hashEmail } from "@/lib/email-hash";
 
 const ARCHITIE_HASH = "7ba563171c26fb9b82e9f7750840c0455602eb35025192027230bcb40aae1217";

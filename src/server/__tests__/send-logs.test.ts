@@ -1,7 +1,8 @@
 /**
  * Tests for server-side SendLog CRUD operations with native D1 binding.
  */
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "bun:test";
+
 import {
 	countDailySends,
 	countMonthlySends,
@@ -284,8 +285,7 @@ describe("SendLogs CRUD (native D1)", () => {
 			expect(insertCallIdx).toBeGreaterThanOrEqual(0);
 			const bindMock = (
 				prepareMock.mock.results[insertCallIdx]?.value as
-					| { bind: ReturnType<typeof vi.fn> }
-					| undefined
+					{ bind: ReturnType<typeof vi.fn> } | undefined
 			)?.bind;
 			const binds = bindMock?.mock.calls[0] as unknown[];
 			expect(binds[1]).toBe("proj-123"); // project_id

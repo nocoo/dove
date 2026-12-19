@@ -1,7 +1,8 @@
 /**
  * Tests for server-side WebhookLog CRUD operations with native D1 binding.
  */
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "bun:test";
+
 import {
 	createWebhookLog,
 	listAllWebhookLogs,

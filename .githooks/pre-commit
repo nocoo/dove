@@ -1,11 +1,5 @@
-#!/usr/bin/env sh
-# Husky invokes hooks with `sh -e`; re-exec under bash for snapshot orchestration.
-if [ -z "${BASH_VERSION-}" ]; then
-	exec bash "$0" "$@"
-fi
-# L1 + G1-secrets: Git index snapshot, not the working tree.
-# Export the index via checkout-index, run all L1 checks in that tree,
-# and block the commit on any failure. Target wall time <30s (warm).
+#!/usr/bin/env bash
+set -euo pipefail
 
 command -v git >/dev/null 2>&1 || {
 	echo "pre-commit: git is required" >&2
@@ -20,7 +14,10 @@ command -v gitleaks >/dev/null 2>&1 || {
 	exit 1
 }
 
-set -o pipefail
+# Staged-index checks must run from the repo root before isolating the snapshot.
+gitleaks git --staged --no-banner --redact
+bun fmt --staged --no-script
+bun lint --staged --no-script --max-warnings=0
 
 snapshot=
 cleanup() {
@@ -37,11 +34,8 @@ trap "exit 130" INT
 trap "exit 143" TERM
 trap "exit 129" HUP
 
-# gitleaks reads the Git index; run from the repo root before isolating the snapshot.
-gitleaks protect --staged --no-banner --redact
-
 snapshot=$(mktemp -d "${TMPDIR:-/tmp}/dove-index-XXXXXX")
-git checkout-index --all --prefix="$snapshot/"
+git checkout-index --all --force --prefix="$snapshot/"
 repo=$(git rev-parse --show-toplevel)
 
 if [ ! -d "$repo/node_modules" ]; then
@@ -63,7 +57,7 @@ for entry in "$repo/node_modules"/*; do
 	ln -s "$entry" "$snapshot/node_modules/${entry##*/}"
 done
 ln -s "$repo/node_modules/.bin" "$snapshot/node_modules/.bin"
-mkdir -p "$snapshot/node_modules/.vite" "$snapshot/node_modules/.vitest" "$snapshot/.cache"
+mkdir -p "$snapshot/.cache"
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
 unset GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
 export XDG_CACHE_HOME="$snapshot/.cache"
@@ -101,13 +95,11 @@ wait_stage() {
 }
 
 run_bg typecheck bun run typecheck
-run_bg lint bun run lint
 run_bg routes bun run gate:routes
 run_bg pages bun run gate:pages
 run_bg coverage bun run test:coverage
 
 wait_stage typecheck
-wait_stage lint
 wait_stage routes
 wait_stage pages
 wait_stage coverage

@@ -2,13 +2,15 @@ import { ThemeToggle } from "@nocoo/basalt";
 import { AppHeader, AppHeaderMenuButton, ProjectLinks } from "@nocoo/basalt/components/app-header";
 import {
 	AppMain,
-	AppSkipLink,
 	AppShell as BasaltAppShell,
+	AppSkipLink,
 } from "@nocoo/basalt/components/app-shell";
 import { ContentIsland, SidebarDrawer, SidebarProvider } from "@nocoo/basalt/components/sidebar";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
+
 import { useIsMobile } from "@/hooks/use-mobile";
+
 import { AppSidebar } from "./sidebar";
 
 interface AppShellProps {

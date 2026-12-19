@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { parseConfigForType } from "@/lib/email/provider-schema";
 
 describe("parseConfigForType(resend)", () => {
@@ -10,7 +11,7 @@ describe("parseConfigForType(resend)", () => {
 		// the bare success check, then crash later when the provider tries
 		// to read the api_key. Pin the actual parsed payload.
 		if (r.success) {
-			expect(r.data).toEqual({ api_key: "re_abc" });
+			expect<unknown>(r.data).toEqual({ api_key: "re_abc" });
 		}
 	});
 

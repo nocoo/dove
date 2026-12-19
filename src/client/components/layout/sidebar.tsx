@@ -23,7 +23,9 @@ import {
 } from "@nocoo/basalt/icons";
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router";
+
 import { APP_VERSION } from "@/lib/version";
+
 import { signOut } from "../../lib/auth";
 import { useAuth } from "../auth-provider";
 

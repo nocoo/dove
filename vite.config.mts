@@ -1,7 +1,9 @@
 import { resolve } from "node:path";
+
 import { cloudflare } from "@cloudflare/vite-plugin";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+
 import pkg from "./package.json" with { type: "json" };
 
 const persistPath = process.env.CF_PERSIST_TO;

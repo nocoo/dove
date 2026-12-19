@@ -2,6 +2,7 @@ import { Button, toast } from "@nocoo/basalt";
 import { FileText, Plus } from "@nocoo/basalt/icons";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
+
 import { TemplatesListSkeleton } from "@/components/skeletons";
 
 interface Template {

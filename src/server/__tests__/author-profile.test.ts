@@ -1,5 +1,7 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "bun:test";
+
 import { hashEmail } from "@/lib/email-hash";
+
 import {
 	AUTHOR_PROFILE_URL,
 	EMPTY_AUTHOR_PROFILE,

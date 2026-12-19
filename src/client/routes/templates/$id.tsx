@@ -19,6 +19,7 @@ import { Textarea } from "@nocoo/basalt/components/textarea";
 import { Eye, Loader2, Plus, Send, Trash2 } from "@nocoo/basalt/icons";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router";
+
 import { TemplateDetailSkeleton } from "@/components/skeletons";
 
 interface Variable {

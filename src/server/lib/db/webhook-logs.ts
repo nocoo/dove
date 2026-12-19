@@ -7,6 +7,7 @@
  */
 
 import { generateId } from "@/lib/id";
+
 import { execute, query } from "./d1";
 
 export interface WebhookLog {

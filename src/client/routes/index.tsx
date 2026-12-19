@@ -1,6 +1,7 @@
 import { toast } from "@nocoo/basalt";
 import { AlertTriangle, CalendarDays, FolderKanban, Mail } from "@nocoo/basalt/icons";
 import { useCallback, useEffect, useState } from "react";
+
 import { SendsChart } from "@/components/charts/sends-chart";
 import { DashboardSkeleton } from "@/components/skeletons";
 

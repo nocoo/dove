@@ -30,7 +30,7 @@ export interface SanitizedProvider {
 }
 
 export function sanitizeProvider(provider: EmailProviderRecord): SanitizedProvider {
-	let raw: unknown = {};
+	let raw: unknown;
 	try {
 		raw = JSON.parse(provider.config);
 	} catch {

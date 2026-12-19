@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+
 import type { Env } from "../env";
 
 const dbInit = new Hono<{ Bindings: Env }>();
@@ -157,14 +158,12 @@ dbInit.post("/", async (c) => {
 
 dbInit.get("/marker", async (c) => {
 	const hostname = new URL(c.req.url).hostname;
-	if (
-		!(
-			["localhost", "127.0.0.1", "[::1]"].includes(hostname) &&
-			c.env.DEV_MODE === "true" &&
-			c.env.EMAIL_DRY_RUN === "true" &&
-			c.env.RESEND_DRY_RUN === "true"
-		)
-	) {
+	if (!(
+		["localhost", "127.0.0.1", "[::1]"].includes(hostname) &&
+		c.env.DEV_MODE === "true" &&
+		c.env.EMAIL_DRY_RUN === "true" &&
+		c.env.RESEND_DRY_RUN === "true"
+	)) {
 		return c.json({ error: "Only available in local development" }, 403);
 	}
 	try {

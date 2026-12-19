@@ -1,5 +1,7 @@
+import { describe, expect, test } from "bun:test";
+
 import { Hono } from "hono";
-import { describe, expect, test } from "vitest";
+
 import type { Env } from "../env";
 import { type AccessUser, authSession } from "../middleware/auth-session";
 

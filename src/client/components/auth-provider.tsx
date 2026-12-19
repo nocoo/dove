@@ -1,4 +1,5 @@
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
+
 import { fetchUser, type User } from "../lib/auth";
 
 interface AuthContextValue {

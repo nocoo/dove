@@ -4,7 +4,9 @@ import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+
 import { Miniflare } from "miniflare";
+
 import cloudflareConfig from "../cloudflare.config";
 import {
 	assertOwnedRun,
