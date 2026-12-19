@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Moved Git hooks from `.husky/` to `.githooks/` and added `src/__tests__/preload.ts` for `cloudflare:email`.
 - Bumped `nocoo/base-ci` pin to `v2026.28` (`75d55d9`) and Bun runtime to `1.5.0` in CI/CD workflows.
 
+### Fixed
+
+- Overrode `bunfig.toml` `e2e/**` test ignore pattern in `scripts/run-e2e.ts` so `bun test e2e/api/` runs in L3/pre-push.
+
 ## v0.5.10
 
 ### Changed

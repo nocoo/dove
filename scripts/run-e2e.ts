@@ -220,7 +220,14 @@ async function main(): Promise<void> {
 		if (!initialized.ok || ((await initialized.json()) as { ok?: boolean }).ok !== true)
 			throw new Error("Schema initialization failed");
 		await runCommand(
-			["bun", "test", "--timeout", "15000", "e2e/api/"],
+			[
+				"bun",
+				"test",
+				"--path-ignore-patterns=**/node_modules/**",
+				"--timeout",
+				"15000",
+				"e2e/api/",
+			],
 			ROOT,
 			env,
 			controller.signal,
