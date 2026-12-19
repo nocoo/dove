@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## v0.5.11
+
+### Changed
+
+- Migrated to Bun 1.5 native toolchain (`bun fmt`, `bun lint`, `bun check`, `bun test`), adding `bunfig.toml` and replacing Biome, Vitest, Husky, lint-staged, TypeScript 7, and DOM test dev dependencies.
+- Moved Git hooks from `.husky/` to `.githooks/` and added `src/__tests__/preload.ts` for `cloudflare:email`.
+- Bumped `nocoo/base-ci` pin to `v2026.28` (`75d55d9`) and Bun runtime to `1.5.0` in CI/CD workflows.
+
 ## v0.5.10
 
 ### Changed
