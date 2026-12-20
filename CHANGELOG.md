@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## v0.5.12
+
+### Changed
+
+- Upgrade @nocoo/basalt to 3.7.0 and adopt structured SidebarItem
+
 ## v0.5.11
 
 ### Changed
