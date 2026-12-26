@@ -11,6 +11,14 @@ import {
 	getChartColor,
 	GRID_PROPS,
 } from "@nocoo/basalt/components/chart";
+import {
+	Table,
+	TableBody,
+	TableCaption,
+	TableCell,
+	TableHead,
+	TableRow,
+} from "@nocoo/basalt/components/table";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 interface ChartPoint {
@@ -27,36 +35,36 @@ export function SendsChart({ data }: { data: ChartPoint[] }) {
 	const totalSent = data.reduce((sum, point) => sum + point.sent, 0);
 	const totalFailed = data.reduce((sum, point) => sum + point.failed, 0);
 	const sentColor = getChartColor(0);
-	const failedColor = "hsl(var(--basalt-destructive))";
+	const failedColor = "hsl(var(--basalt-danger-solid))";
 
 	return (
 		<LayerCard>
 			<LayerCard.Header>
-				<h2 className="text-basalt-base font-semibold">Sends Over Time</h2>
+				<LayerCard.Title asChild>
+					<h2>Sends Over Time</h2>
+				</LayerCard.Title>
 			</LayerCard.Header>
-			<LayerCard.Body>
-				{data.length === 0 ? (
-					<div className="flex h-[200px] items-center justify-center">
-						<p className="text-basalt-sm text-basalt-muted-foreground">No data available</p>
-					</div>
-				) : (
+			{data.length === 0 ? (
+				<LayerCard.Empty title="No data available" />
+			) : (
+				<LayerCard.Body>
 					<ChartFrame
 						ariaLabel="Email sends over time"
-						size="h-[200px]"
+						size="md"
 						summary={`${totalSent} sent and ${totalFailed} failed across ${data.length} days.`}
 						dataAlternative={
-							<table className="sr-only">
-								<caption>Email sends by date</caption>
-								<tbody>
+							<Table className="sr-only">
+								<TableCaption>Email sends by date</TableCaption>
+								<TableBody>
 									{data.map((point) => (
-										<tr key={point.date}>
-											<th>{point.date}</th>
-											<td>{point.sent} sent</td>
-											<td>{point.failed} failed</td>
-										</tr>
+										<TableRow key={point.date}>
+											<TableHead scope="row">{point.date}</TableHead>
+											<TableCell>{point.sent} sent</TableCell>
+											<TableCell>{point.failed} failed</TableCell>
+										</TableRow>
 									))}
-								</tbody>
-							</table>
+								</TableBody>
+							</Table>
 						}
 						legend={
 							<ChartLegend
@@ -95,8 +103,8 @@ export function SendsChart({ data }: { data: ChartPoint[] }) {
 							</BarChart>
 						</ResponsiveContainer>
 					</ChartFrame>
-				)}
-			</LayerCard.Body>
+				</LayerCard.Body>
+			)}
 		</LayerCard>
 	);
 }

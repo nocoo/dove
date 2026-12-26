@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ArrowUpDown } from "@nocoo/basalt/icons";
+import { TableSortableHeader, type TableTextAlign } from "@nocoo/basalt/components/table";
 
 import { cn } from "@/lib/utils";
 
@@ -8,6 +8,7 @@ interface SortHeaderProps {
 	currentSort: string;
 	currentDir: "asc" | "desc";
 	onSort: (key: string) => void;
+	textAlign?: TableTextAlign;
 	className?: string;
 }
 
@@ -17,26 +18,23 @@ export function SortHeader({
 	currentSort,
 	currentDir,
 	onSort,
+	textAlign = "start",
 	className,
 }: SortHeaderProps) {
 	const isActive = currentSort === sortKey;
-	const Icon = isActive ? (currentDir === "asc" ? ArrowUp : ArrowDown) : ArrowUpDown;
 
 	return (
 		<div className={className}>
-			<button
-				type="button"
+			<TableSortableHeader
+				{...(isActive ? { sorted: currentDir } : {})}
+				textAlign={textAlign}
 				onClick={() => onSort(sortKey)}
 				aria-pressed={isActive}
 				aria-label={`Sort by ${label}${isActive ? `, ${currentDir === "asc" ? "ascending" : "descending"}` : ""}`}
-				className={cn(
-					"inline-flex items-center gap-1 hover:text-basalt-foreground transition-colors",
-					isActive && "text-basalt-foreground",
-				)}
+				className={cn(isActive && "text-basalt-foreground")}
 			>
 				{label}
-				<Icon className="h-3 w-3" strokeWidth={1.5} />
-			</button>
+			</TableSortableHeader>
 		</div>
 	);
 }

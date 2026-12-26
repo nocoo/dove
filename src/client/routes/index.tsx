@@ -1,4 +1,5 @@
 import { toast } from "@nocoo/basalt";
+import { StatCard, StatGrid } from "@nocoo/basalt/components/stat-card";
 import { AlertTriangle, CalendarDays, FolderKanban, Mail } from "@nocoo/basalt/icons";
 import { useCallback, useEffect, useState } from "react";
 
@@ -16,39 +17,6 @@ interface ChartPoint {
 	date: string;
 	sent: number;
 	failed: number;
-}
-
-function StatsCard({
-	label,
-	value,
-	icon: Icon,
-	accent,
-	index = 0,
-}: {
-	label: string;
-	value: string;
-	icon: React.ComponentType<{ className?: string | undefined }>;
-	accent?: string | undefined;
-	index?: number | undefined;
-}) {
-	return (
-		<div
-			className="rounded-basalt-lg bg-basalt-secondary p-4 md:p-5 ring-1 ring-basalt-border/80 shadow-basalt-card"
-			style={{ animationDelay: `${Math.min(index * 40, 600)}ms` }}
-		>
-			<div className="flex items-start justify-between">
-				<div className="space-y-1">
-					<p className="text-basalt-xs md:text-basalt-sm text-basalt-muted-foreground">{label}</p>
-					<p className="text-basalt-3xl md:text-basalt-3xl font-semibold text-basalt-foreground tracking-tight tabular-nums">
-						{value}
-					</p>
-				</div>
-				<div className={`rounded-md ${accent ?? "bg-basalt-card"} p-2`}>
-					<Icon className={`h-5 w-5 ${accent ? "text-current" : "text-basalt-muted-foreground"}`} />
-				</div>
-			</div>
-		</div>
-	);
 }
 
 export function Dashboard() {
@@ -95,33 +63,21 @@ export function Dashboard() {
 			) : (
 				<>
 					{/* Stats cards */}
-					<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-						<StatsCard
-							label="Projects"
-							value={String(stats?.total_projects ?? 0)}
-							icon={FolderKanban}
-							index={0}
+					<StatGrid columns={4}>
+						<StatCard title="Projects" value={stats?.total_projects ?? 0} icon={<FolderKanban />} />
+						<StatCard title="Sent Today" value={stats?.total_sends_today ?? 0} icon={<Mail />} />
+						<StatCard
+							title="Sent This Month"
+							value={stats?.total_sends_month ?? 0}
+							icon={<CalendarDays />}
 						/>
-						<StatsCard
-							label="Sent Today"
-							value={String(stats?.total_sends_today ?? 0)}
-							icon={Mail}
-							index={1}
+						<StatCard
+							title="Failed Today"
+							value={stats?.total_failed_today ?? 0}
+							icon={<AlertTriangle />}
+							iconColor="text-basalt-danger"
 						/>
-						<StatsCard
-							label="Sent This Month"
-							value={String(stats?.total_sends_month ?? 0)}
-							icon={CalendarDays}
-							index={2}
-						/>
-						<StatsCard
-							label="Failed Today"
-							value={String(stats?.total_failed_today ?? 0)}
-							icon={AlertTriangle}
-							accent="bg-basalt-destructive/10 text-basalt-destructive"
-							index={3}
-						/>
-					</div>
+					</StatGrid>
 
 					{/* Chart */}
 					<SendsChart data={chartData ?? []} />

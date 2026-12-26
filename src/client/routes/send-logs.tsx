@@ -1,4 +1,7 @@
-import { Badge, Button, toast } from "@nocoo/basalt";
+import { Badge, Button, LayerCard, toast } from "@nocoo/basalt";
+import { Banner } from "@nocoo/basalt/components/banner";
+import { Collapsible, CollapsibleContent } from "@nocoo/basalt/components/collapsible";
+import { Pagination } from "@nocoo/basalt/components/pagination";
 import {
 	Select,
 	SelectContent,
@@ -6,13 +9,12 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@nocoo/basalt/components/select";
-import { ChevronLeft, ChevronRight, Loader2, Mail, X } from "@nocoo/basalt/icons";
+import { Loader2, Mail, X } from "@nocoo/basalt/icons";
+import { Trigger as CollapsibleRowTrigger } from "@nocoo/basalt/primitives/collapsible";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { LogTableSkeleton } from "@/components/skeletons";
 import { SortHeader } from "@/components/sort-header";
-import { generatePageNumbers } from "@/lib/pagination";
-import { cn } from "@/lib/utils";
 
 interface SendLog {
 	id: string;
@@ -208,7 +210,7 @@ export function SendLogsPage() {
 						setPage(1);
 					}}
 				>
-					<SelectTrigger className="w-[180px] h-9 text-basalt-sm">
+					<SelectTrigger className="w-44">
 						<SelectValue placeholder="All Projects" />
 					</SelectTrigger>
 					<SelectContent>
@@ -228,7 +230,7 @@ export function SendLogsPage() {
 						setPage(1);
 					}}
 				>
-					<SelectTrigger className="w-[140px] h-9 text-basalt-sm">
+					<SelectTrigger className="w-36">
 						<SelectValue placeholder="All Statuses" />
 					</SelectTrigger>
 					<SelectContent>
@@ -240,13 +242,7 @@ export function SendLogsPage() {
 				</Select>
 
 				{hasFilters && (
-					<Button
-						variant="ghost"
-						size="sm"
-						onClick={clearFilters}
-						className="h-9 text-basalt-xs text-basalt-muted-foreground"
-					>
-						<X className="h-3 w-3 mr-1" strokeWidth={1.5} />
+					<Button variant="ghost" size="sm" icon={<X />} onClick={clearFilters}>
 						Clear filters
 					</Button>
 				)}
@@ -256,51 +252,52 @@ export function SendLogsPage() {
 			{loading && !logs ? (
 				<LogTableSkeleton columns={5} />
 			) : error && !logs ? (
-				<div className="rounded-lg border border-basalt-destructive/30 bg-basalt-destructive/5 p-6 text-center">
-					<p className="text-basalt-sm text-basalt-destructive">{error}</p>
-					<Button variant="outline" size="sm" className="mt-3" onClick={() => void fetchData()}>
-						Retry
-					</Button>
-				</div>
+				<Banner
+					tone="danger"
+					title={error}
+					action={
+						<Banner.Action variant="secondary" onClick={() => void fetchData()}>
+							Retry
+						</Banner.Action>
+					}
+				/>
 			) : logs && logs.length === 0 ? (
-				<div className="rounded-basalt-lg bg-basalt-secondary p-8 text-center ring-1 ring-basalt-border/80 shadow-basalt-card">
-					<Mail
-						className="h-10 w-10 text-basalt-muted-foreground/40 mx-auto mb-3"
-						strokeWidth={1.5}
+				<LayerCard>
+					<LayerCard.Empty
+						icon={<Mail />}
+						title={hasFilters ? "No logs match your filters" : "No send logs yet"}
+						description={
+							hasFilters
+								? "Try adjusting your filters."
+								: "Send logs will appear here when emails are sent via webhooks."
+						}
+						action={
+							hasFilters ? (
+								<Button variant="outline" size="sm" onClick={clearFilters}>
+									Clear filters
+								</Button>
+							) : undefined
+						}
 					/>
-					<p className="text-basalt-sm font-medium text-basalt-foreground">
-						{hasFilters ? "No logs match your filters" : "No send logs yet"}
-					</p>
-					<p className="text-basalt-sm text-basalt-muted-foreground mt-1">
-						{hasFilters
-							? "Try adjusting your filters."
-							: "Send logs will appear here when emails are sent via webhooks."}
-					</p>
-					{hasFilters && (
-						<Button variant="outline" size="sm" className="mt-3" onClick={clearFilters}>
-							Clear filters
-						</Button>
-					)}
-				</div>
+				</LayerCard>
 			) : (
-				<div className="relative">
+				<div className="relative flex flex-col gap-3">
 					{loading && logs && (
-						<div className="absolute inset-0 flex items-center justify-center bg-basalt-background/50 rounded-lg z-10">
+						<div className="absolute inset-0 flex items-center justify-center bg-basalt-background/50 rounded-basalt-card z-10">
 							<Loader2 className="h-5 w-5 animate-spin text-basalt-muted-foreground" />
 						</div>
 					)}
 
-					{/* Custom flex list — expandable rows + responsive stack (not a data grid) */}
-					<div>
+					<LayerCard padding="none">
 						{/* Table header — desktop */}
-						<div className="hidden md:flex items-center gap-3 px-4 py-2 text-basalt-xs text-basalt-muted-foreground border-b border-basalt-border">
+						<div className="hidden md:flex items-center gap-3 px-4 py-2 text-basalt-sm text-basalt-muted-foreground border-b border-basalt-border">
 							<SortHeader
 								label="Status"
 								sortKey="status"
 								currentSort={sortKey}
 								currentDir={sortDir}
 								onSort={handleSort}
-								className="w-[80px] shrink-0"
+								className="w-20 shrink-0"
 							/>
 							<SortHeader
 								label="Recipient"
@@ -316,7 +313,7 @@ export function SendLogsPage() {
 								currentSort={sortKey}
 								currentDir={sortDir}
 								onSort={handleSort}
-								className="w-[200px] shrink-0"
+								className="w-48 shrink-0"
 							/>
 							<SortHeader
 								label="Project"
@@ -324,7 +321,7 @@ export function SendLogsPage() {
 								currentSort={sortKey}
 								currentDir={sortDir}
 								onSort={handleSort}
-								className="w-[120px] shrink-0"
+								className="w-32 shrink-0"
 							/>
 							<SortHeader
 								label="Date"
@@ -332,159 +329,114 @@ export function SendLogsPage() {
 								currentSort={sortKey}
 								currentDir={sortDir}
 								onSort={handleSort}
-								className="w-[130px] shrink-0"
+								className="w-32 shrink-0"
 							/>
 						</div>
 
-						<div className="flex flex-col">
+						<div className="flex flex-col divide-y divide-basalt-border">
 							{sortedLogs?.map((log) => (
-								<div key={log.id}>
-									<button
-										type="button"
-										onClick={() => setExpandedId(expandedId === log.id ? null : log.id)}
-										className="w-full flex flex-col gap-1 md:flex-row md:items-center md:gap-3 px-4 py-3 text-left border-b border-basalt-border hover:bg-basalt-hover/30 transition-colors"
-									>
-										<span className="w-[80px] shrink-0">
-											<Badge {...statusBadgeProps(log.status)} className="text-basalt-xs">
-												{log.status}
-											</Badge>
+								<Collapsible
+									key={log.id}
+									open={expandedId === log.id}
+									onOpenChange={(open) => setExpandedId(open ? log.id : null)}
+								>
+									<CollapsibleRowTrigger className="basalt-focus basalt-focus-inset w-full flex flex-col gap-1 md:flex-row md:items-center md:gap-3 px-4 py-3 text-left hover:bg-basalt-hover/50 transition-colors cursor-pointer">
+										<span className="w-20 shrink-0">
+											<Badge {...statusBadgeProps(log.status)}>{log.status}</Badge>
 										</span>
 										<span className="flex-1 min-w-0 truncate text-basalt-sm text-basalt-foreground">
 											{log.to_email}
 										</span>
-										<span className="w-[200px] shrink-0 truncate text-basalt-xs text-basalt-muted-foreground">
+										<span className="w-48 shrink-0 truncate text-basalt-xs text-basalt-muted-foreground">
 											{log.subject}
 										</span>
-										<span className="w-[120px] shrink-0 text-basalt-xs text-basalt-muted-foreground truncate">
+										<span className="w-32 shrink-0 text-basalt-xs text-basalt-muted-foreground truncate">
 											{projectMap.get(log.project_id) ?? log.project_id.slice(0, 8)}
 										</span>
-										<span className="w-[130px] shrink-0 text-basalt-xs text-basalt-muted-foreground">
+										<span className="w-32 shrink-0 text-basalt-xs text-basalt-muted-foreground">
 											{formatDate(log.created_at)}
 										</span>
-									</button>
+									</CollapsibleRowTrigger>
 
-									{/* Expanded detail */}
-									<div
-										className={cn(
-											"grid transition-[grid-template-rows] duration-200",
-											expandedId === log.id ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
-										)}
-									>
-										<div className="overflow-hidden min-h-0">
-											<div className="mx-4 mb-1 rounded-b-lg border border-t-0 border-basalt-border bg-basalt-muted/30 px-4 py-3">
-												<div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+									<CollapsibleContent unstyled>
+										<div className="mx-4 mb-3 rounded-b-basalt-md border border-t-0 border-basalt-border bg-basalt-card px-4 py-3">
+											<div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+												<div>
+													<span className="text-basalt-xs text-basalt-muted-foreground block mb-1">
+														ID
+													</span>
+													<span className="text-basalt-xs font-mono text-basalt-foreground break-all">
+														{log.id}
+													</span>
+												</div>
+												{providerMessageValue(log) && (
 													<div>
-														<span className="text-basalt-xs text-basalt-muted-foreground block mb-0.5">
-															ID
+														<span className="text-basalt-xs text-basalt-muted-foreground block mb-1">
+															{providerMessageLabel(log)}
 														</span>
 														<span className="text-basalt-xs font-mono text-basalt-foreground break-all">
-															{log.id}
+															{providerMessageValue(log)}
 														</span>
 													</div>
-													{providerMessageValue(log) && (
-														<div>
-															<span className="text-basalt-xs text-basalt-muted-foreground block mb-0.5">
-																{providerMessageLabel(log)}
-															</span>
-															<span className="text-basalt-xs font-mono text-basalt-foreground break-all">
-																{providerMessageValue(log)}
-															</span>
-														</div>
-													)}
-													{log.idempotency_key && (
-														<div>
-															<span className="text-basalt-xs text-basalt-muted-foreground block mb-0.5">
-																Idempotency Key
-															</span>
-															<span className="text-basalt-xs font-mono text-basalt-foreground break-all">
-																{log.idempotency_key}
-															</span>
-														</div>
-													)}
-													{log.error_message && (
-														<div className="md:col-span-2">
-															<span className="text-basalt-xs text-basalt-muted-foreground block mb-0.5">
-																Error
-															</span>
-															<span className="text-basalt-xs text-basalt-destructive break-all">
-																{log.error_message}
-															</span>
-														</div>
-													)}
-													{log.sent_at && (
-														<div>
-															<span className="text-basalt-xs text-basalt-muted-foreground block mb-0.5">
-																Sent At
-															</span>
-															<span className="text-basalt-xs text-basalt-foreground">
-																{formatDate(log.sent_at)}
-															</span>
-														</div>
-													)}
+												)}
+												{log.idempotency_key && (
 													<div>
-														<span className="text-basalt-xs text-basalt-muted-foreground block mb-0.5">
-															Created
+														<span className="text-basalt-xs text-basalt-muted-foreground block mb-1">
+															Idempotency Key
+														</span>
+														<span className="text-basalt-xs font-mono text-basalt-foreground break-all">
+															{log.idempotency_key}
+														</span>
+													</div>
+												)}
+												{log.error_message && (
+													<div className="md:col-span-2">
+														<span className="text-basalt-xs text-basalt-muted-foreground block mb-1">
+															Error
+														</span>
+														<span className="text-basalt-xs text-basalt-danger break-all">
+															{log.error_message}
+														</span>
+													</div>
+												)}
+												{log.sent_at && (
+													<div>
+														<span className="text-basalt-xs text-basalt-muted-foreground block mb-1">
+															Sent At
 														</span>
 														<span className="text-basalt-xs text-basalt-foreground">
-															{formatDate(log.created_at)}
+															{formatDate(log.sent_at)}
 														</span>
 													</div>
+												)}
+												<div>
+													<span className="text-basalt-xs text-basalt-muted-foreground block mb-1">
+														Created
+													</span>
+													<span className="text-basalt-xs text-basalt-foreground">
+														{formatDate(log.created_at)}
+													</span>
 												</div>
 											</div>
 										</div>
-									</div>
-								</div>
+									</CollapsibleContent>
+								</Collapsible>
 							))}
 						</div>
-					</div>
+					</LayerCard>
 
 					{/* Pagination */}
 					{totalPages > 1 && (
-						<div className="flex items-center justify-between pt-3">
+						<div className="flex items-center justify-between pt-1">
 							<span className="text-basalt-xs text-basalt-muted-foreground">
 								Page {page} of {totalPages}
 							</span>
-							<div className="flex items-center gap-1">
-								<Button
-									variant="outline"
-									size="sm"
-									disabled={page <= 1}
-									onClick={() => setPage(page - 1)}
-									className="h-8 w-8 p-0"
-								>
-									<ChevronLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
-								</Button>
-								{generatePageNumbers(page, totalPages).map((p, i, arr) => {
-									if (p === "...") {
-										const key = i < arr.length / 2 ? "ellipsis-start" : "ellipsis-end";
-										return (
-											<span key={key} className="px-1 text-basalt-xs text-basalt-muted-foreground">
-												...
-											</span>
-										);
-									}
-									return (
-										<Button
-											key={p}
-											variant={p === page ? "default" : "outline"}
-											size="sm"
-											onClick={() => setPage(p)}
-											className="h-8 w-8 p-0 text-basalt-xs"
-										>
-											{p}
-										</Button>
-									);
-								})}
-								<Button
-									variant="outline"
-									size="sm"
-									disabled={page >= totalPages}
-									onClick={() => setPage(page + 1)}
-									className="h-8 w-8 p-0"
-								>
-									<ChevronRight className="h-3.5 w-3.5" strokeWidth={1.5} />
-								</Button>
-							</div>
+							<Pagination
+								page={page}
+								pageCount={totalPages}
+								onPageChange={setPage}
+								showPageNumbers
+							/>
 						</div>
 					)}
 				</div>
