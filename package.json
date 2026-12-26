@@ -33,7 +33,7 @@
 		"workerd"
 	],
 	"dependencies": {
-		"@nocoo/basalt": "^3.8.0",
+		"@nocoo/basalt": "^3.10.0",
 		"clsx": "^2.1.1",
 		"entities": "9.0.0",
 		"hono": "4.13.26",
