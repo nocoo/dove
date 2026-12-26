@@ -7,7 +7,7 @@ import {
 	SelectValue,
 } from "@nocoo/basalt/components/select";
 import { Textarea } from "@nocoo/basalt/components/textarea";
-import { Loader2, Plus, Trash2 } from "@nocoo/basalt/icons";
+import { Plus, Trash2 } from "@nocoo/basalt/icons";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 
@@ -131,7 +131,8 @@ export function NewTemplatePage() {
 	}
 
 	const canSubmit =
-		projectId && name.trim() && slug.trim() && subject.trim() && bodyMarkdown.trim() && !saving;
+		Boolean(projectId && name.trim() && slug.trim() && subject.trim() && bodyMarkdown.trim()) &&
+		!saving;
 
 	return (
 		<div className="flex flex-col gap-6 max-w-2xl">
@@ -142,11 +143,11 @@ export function NewTemplatePage() {
 				</p>
 			</div>
 
-			<form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-5">
+			<form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-4">
 				<div className="flex flex-col gap-2">
 					<Label htmlFor="project">Project</Label>
 					<Select value={projectId} onValueChange={setProjectId}>
-						<SelectTrigger>
+						<SelectTrigger id="project">
 							<SelectValue placeholder="Select a project" />
 						</SelectTrigger>
 						<SelectContent>
@@ -206,7 +207,7 @@ export function NewTemplatePage() {
 						placeholder={"# Welcome, {{name}}!\n\nThank you for signing up..."}
 						rows={12}
 						disabled={saving}
-						className="font-mono text-basalt-sm"
+						className="font-mono"
 					/>
 					<p className="text-basalt-xs text-basalt-muted-foreground">
 						Use {"{{variable_name}}"} for dynamic content. Markdown will be converted to HTML.
@@ -217,8 +218,7 @@ export function NewTemplatePage() {
 				<div className="flex flex-col gap-3">
 					<div className="flex items-center justify-between">
 						<Label>Variables</Label>
-						<Button type="button" variant="outline" size="sm" onClick={addVariable}>
-							<Plus className="h-3.5 w-3.5 mr-1" strokeWidth={1.5} />
+						<Button type="button" variant="outline" size="sm" icon={<Plus />} onClick={addVariable}>
 							Add Variable
 						</Button>
 					</div>
@@ -226,14 +226,15 @@ export function NewTemplatePage() {
 					{variables.map((v, i) => (
 						<div
 							key={v.uid}
-							className="flex items-start gap-2 rounded-basalt-md bg-basalt-muted/20 p-3"
+							className="flex items-start gap-2 rounded-basalt-md bg-basalt-secondary p-3"
 						>
 							<div className="grid grid-cols-2 sm:grid-cols-4 gap-2 flex-1">
 								<Input
+									size="sm"
 									placeholder="name"
 									value={v.name}
 									onChange={(e) => updateVariable(i, { name: e.target.value })}
-									className="font-mono text-basalt-sm"
+									className="font-mono"
 									disabled={saving}
 								/>
 								<Select
@@ -242,7 +243,7 @@ export function NewTemplatePage() {
 										updateVariable(i, { type: val as Variable["type"] })
 									}
 								>
-									<SelectTrigger className="text-basalt-sm">
+									<SelectTrigger size="sm">
 										<SelectValue />
 									</SelectTrigger>
 									<SelectContent>
@@ -257,7 +258,7 @@ export function NewTemplatePage() {
 										updateVariable(i, { required: val === "required" })
 									}
 								>
-									<SelectTrigger className="text-basalt-sm">
+									<SelectTrigger size="sm">
 										<SelectValue />
 									</SelectTrigger>
 									<SelectContent>
@@ -267,10 +268,10 @@ export function NewTemplatePage() {
 								</Select>
 								{!v.required && (
 									<Input
+										size="sm"
 										placeholder="default"
 										value={v.default ?? ""}
 										onChange={(e) => updateVariable(i, { default: e.target.value || undefined })}
-										className="text-basalt-sm"
 										disabled={saving}
 									/>
 								)}
@@ -278,21 +279,20 @@ export function NewTemplatePage() {
 							<Button
 								type="button"
 								variant="ghost"
-								size="sm"
+								size="icon-sm"
+								aria-label="Remove variable"
+								icon={<Trash2 />}
 								onClick={() => removeVariable(i)}
-								className="text-basalt-muted-foreground hover:text-basalt-destructive shrink-0"
-							>
-								<Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
-							</Button>
+								className="text-basalt-muted-foreground hover:text-basalt-danger"
+							/>
 						</div>
 					))}
 				</div>
 
-				{error && <p className="text-basalt-sm text-basalt-destructive">{error}</p>}
+				{error && <p className="text-basalt-sm text-basalt-danger">{error}</p>}
 
-				<div className="flex items-center gap-3 pt-1">
-					<Button type="submit" disabled={!canSubmit}>
-						{saving && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
+				<div className="flex items-center gap-3 pt-2">
+					<Button type="submit" loading={saving} disabled={!canSubmit}>
 						Create Template
 					</Button>
 					<Button type="button" variant="outline" onClick={() => navigate(-1)} disabled={saving}>

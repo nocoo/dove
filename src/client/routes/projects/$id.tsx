@@ -1,4 +1,6 @@
 import { Button, Input, Label, LayerCard, Switch, toast } from "@nocoo/basalt";
+import { Banner } from "@nocoo/basalt/components/banner";
+import { ClipboardText } from "@nocoo/basalt/components/clipboard-text";
 import {
 	Dialog,
 	DialogContent,
@@ -16,18 +18,7 @@ import {
 	SelectValue,
 } from "@nocoo/basalt/components/select";
 import { Textarea } from "@nocoo/basalt/components/textarea";
-import {
-	Copy,
-	Eye,
-	EyeOff,
-	FileText,
-	Globe,
-	Loader2,
-	Plus,
-	RefreshCw,
-	Trash2,
-	Users,
-} from "@nocoo/basalt/icons";
+import { Eye, EyeOff, FileText, Globe, Plus, RefreshCw, Trash2, Users } from "@nocoo/basalt/icons";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
@@ -328,43 +319,52 @@ export function ProjectDetailPage() {
 
 	if (error && !project) {
 		return (
-			<div className="rounded-lg border border-basalt-destructive/30 bg-basalt-destructive/5 p-6 text-center">
-				<p className="text-basalt-sm text-basalt-destructive">{error}</p>
-				<Button
-					variant="outline"
-					size="sm"
-					className="mt-3"
-					onClick={() => void navigate("/projects")}
-				>
-					Back to Projects
-				</Button>
-			</div>
+			<Banner
+				tone="danger"
+				title={error}
+				action={
+					<Banner.Action variant="secondary" onClick={() => void navigate("/projects")}>
+						Back to Projects
+					</Banner.Action>
+				}
+			/>
 		);
 	}
+
+	const webhookUrl = `${window.location.origin}/api/webhook/${projectId ?? ""}/send`;
 
 	return (
 		<div className="flex flex-col gap-6 max-w-2xl">
 			{/* Unsaved changes bar */}
 			{dirty && (
-				<div className="flex items-center gap-3 rounded-lg border border-basalt-primary/20 bg-basalt-primary/5 px-4 py-3">
-					<p className="text-basalt-sm text-basalt-muted-foreground flex-1">
-						You have unsaved changes.
-					</p>
-					<Button size="sm" variant="outline" onClick={resetForm}>
-						Reset
-					</Button>
-					<Button size="sm" onClick={() => void handleSave()} disabled={saving || !name.trim()}>
-						{saving && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
-						Save Changes
-					</Button>
-				</div>
+				<Banner
+					tone="info"
+					size="sm"
+					description="You have unsaved changes."
+					action={
+						<>
+							<Banner.Action variant="secondary" onClick={resetForm}>
+								Reset
+							</Banner.Action>
+							<Banner.Action
+								onClick={() => void handleSave()}
+								disabled={!name.trim()}
+								loading={saving}
+							>
+								Save Changes
+							</Banner.Action>
+						</>
+					}
+				/>
 			)}
 
 			{/* Settings card */}
 			<LayerCard>
 				<LayerCard.Header>
-					<h3 className="text-basalt-base">Settings</h3>
-					<p>Project configuration and sender details.</p>
+					<div className="min-w-0 space-y-1">
+						<LayerCard.Title>Settings</LayerCard.Title>
+						<LayerCard.Description>Project configuration and sender details.</LayerCard.Description>
+					</div>
 				</LayerCard.Header>
 				<LayerCard.Body className="flex flex-col gap-4">
 					<div className="flex flex-col gap-2">
@@ -464,79 +464,42 @@ export function ProjectDetailPage() {
 			{/* Webhook token card */}
 			<LayerCard>
 				<LayerCard.Header>
-					<h3 className="text-basalt-base">Webhook Token</h3>
-					<p>Use this token as a Bearer token to authenticate webhook requests.</p>
+					<div className="min-w-0 space-y-1">
+						<LayerCard.Title>Webhook Token</LayerCard.Title>
+						<LayerCard.Description>
+							Use this token as a Bearer token to authenticate webhook requests.
+						</LayerCard.Description>
+					</div>
 				</LayerCard.Header>
 				<LayerCard.Body className="flex flex-col gap-3">
 					<div className="flex flex-col gap-1">
 						<Label className="text-basalt-xs text-basalt-muted-foreground">Webhook URL</Label>
-						<div className="flex items-center gap-2">
-							<div className="flex-1 rounded-md border border-basalt-border bg-basalt-muted/30 px-3 py-2 font-mono text-basalt-xs break-all">
-								{`${window.location.origin}/api/webhook/${projectId ?? ""}/send`}
-							</div>
-							<Button
-								variant="outline"
-								size="sm"
-								onClick={() => {
-									void navigator.clipboard
-										.writeText(`${window.location.origin}/api/webhook/${projectId ?? ""}/send`)
-										.then(() => toast.success("Webhook URL copied"))
-										.catch(() => toast.danger("Failed to copy URL"));
-								}}
-							>
-								<Copy className="h-3.5 w-3.5" strokeWidth={1.5} />
-							</Button>
-						</div>
+						<ClipboardText text={webhookUrl} copyLabel="Copy webhook URL" className="w-full" />
 					</div>
 
 					<div className="flex flex-col gap-1">
 						<Label className="text-basalt-xs text-basalt-muted-foreground">Project ID</Label>
-						<div className="flex items-center gap-2">
-							<div className="flex-1 rounded-md border border-basalt-border bg-basalt-muted/30 px-3 py-2 font-mono text-basalt-xs break-all">
-								{projectId}
-							</div>
-							<Button
-								variant="outline"
-								size="sm"
-								onClick={() => {
-									if (!projectId) return;
-									void navigator.clipboard
-										.writeText(projectId)
-										.then(() => toast.success("Project ID copied"))
-										.catch(() => toast.danger("Failed to copy ID"));
-								}}
-							>
-								<Copy className="h-3.5 w-3.5" strokeWidth={1.5} />
-							</Button>
-						</div>
+						<ClipboardText text={projectId ?? ""} copyLabel="Copy project ID" className="w-full" />
 					</div>
 
 					<div className="flex flex-col gap-1">
 						<Label className="text-basalt-xs text-basalt-muted-foreground">Token</Label>
 						{token ? (
 							<div className="flex items-center gap-2">
-								<div className="flex-1 rounded-md border border-basalt-border bg-basalt-muted/30 px-3 py-2 font-mono text-basalt-xs break-all">
-									{tokenVisible ? token : "••••••••••••••••••••••••••••••••••••••••••••••••"}
-								</div>
-								<Button variant="outline" size="sm" onClick={() => setTokenVisible(!tokenVisible)}>
-									{tokenVisible ? (
-										<EyeOff className="h-3.5 w-3.5" strokeWidth={1.5} />
-									) : (
-										<Eye className="h-3.5 w-3.5" strokeWidth={1.5} />
-									)}
-								</Button>
+								<ClipboardText
+									text={tokenVisible ? token : "••••••••••••••••••••••••••••••••••••••••••••••••"}
+									copyText={token}
+									copyLabel="Copy webhook token"
+									className="flex-1 min-w-0"
+								/>
 								<Button
-									variant="outline"
-									size="sm"
-									onClick={() => {
-										void navigator.clipboard
-											.writeText(token)
-											.then(() => toast.success("Token copied to clipboard"))
-											.catch(() => toast.danger("Failed to copy token"));
-									}}
-								>
-									<Copy className="h-3.5 w-3.5" strokeWidth={1.5} />
-								</Button>
+									variant={tokenVisible ? "secondary" : "ghost"}
+									size="icon"
+									aria-label={tokenVisible ? "Hide token" : "Show token"}
+									aria-pressed={tokenVisible}
+									icon={tokenVisible ? <EyeOff /> : <Eye />}
+									onClick={() => setTokenVisible(!tokenVisible)}
+								/>
 							</div>
 						) : (
 							<p className="text-basalt-xs text-basalt-muted-foreground">
@@ -549,14 +512,10 @@ export function ProjectDetailPage() {
 						variant="outline"
 						size="sm"
 						className="w-fit"
+						icon={<RefreshCw />}
+						loading={regenerating}
 						onClick={() => void handleRegenerateToken()}
-						disabled={regenerating}
 					>
-						{regenerating ? (
-							<Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
-						) : (
-							<RefreshCw className="h-3.5 w-3.5 mr-1.5" strokeWidth={1.5} />
-						)}
 						Regenerate Token
 					</Button>
 				</LayerCard.Body>
@@ -565,28 +524,28 @@ export function ProjectDetailPage() {
 			{/* Recipients card */}
 			<LayerCard>
 				<LayerCard.Header>
-					<div className="flex items-center justify-between">
-						<div>
-							<h3 className="text-basalt-base">Recipients</h3>
-							<p>Control who can receive emails from this project.</p>
-						</div>
-						{!allowUnknown && (
-							<Button
-								variant="outline"
-								size="sm"
-								onClick={() => setShowAddRecipient(!showAddRecipient)}
-							>
-								<Plus className="h-3.5 w-3.5 mr-1" strokeWidth={1.5} />
-								Add
-							</Button>
-						)}
+					<div className="min-w-0 space-y-1">
+						<LayerCard.Title>Recipients</LayerCard.Title>
+						<LayerCard.Description>
+							Control who can receive emails from this project.
+						</LayerCard.Description>
 					</div>
+					{!allowUnknown && (
+						<Button
+							variant="outline"
+							size="sm"
+							icon={<Plus />}
+							onClick={() => setShowAddRecipient(!showAddRecipient)}
+						>
+							Add
+						</Button>
+					)}
 				</LayerCard.Header>
 				<LayerCard.Body className="flex flex-col gap-3">
 					{/* Recipient mode toggle */}
-					<div className="flex items-center justify-between rounded-lg border border-basalt-border bg-basalt-muted/20 px-4 py-3">
+					<div className="flex items-center justify-between gap-3 rounded-basalt-md border border-basalt-border bg-basalt-card px-4 py-3">
 						<div className="flex items-center gap-3">
-							<Globe className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
+							<Globe className="h-4 w-4 text-basalt-muted-foreground shrink-0" strokeWidth={1.5} />
 							<div>
 								<p className="text-basalt-sm font-medium">Accept any email address</p>
 								<p className="text-basalt-xs text-basalt-muted-foreground">
@@ -609,129 +568,111 @@ export function ProjectDetailPage() {
 						</p>
 					)}
 
-					{!allowUnknown && (
-						<>
-							{showAddRecipient && (
-								<form
-									onSubmit={(e) => void handleAddRecipient(e)}
-									className="flex flex-col gap-3 rounded-basalt-md bg-basalt-muted/20 p-3"
+					{!allowUnknown && showAddRecipient && (
+						<form
+							onSubmit={(e) => void handleAddRecipient(e)}
+							className="flex flex-col gap-3 rounded-basalt-md bg-basalt-card p-3"
+						>
+							<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+								<Input
+									placeholder="Name"
+									value={newRecipientName}
+									onChange={(e) => setNewRecipientName(e.target.value)}
+									disabled={addingRecipient}
+								/>
+								<Input
+									type="email"
+									placeholder="email@example.com"
+									value={newRecipientEmail}
+									onChange={(e) => setNewRecipientEmail(e.target.value)}
+									disabled={addingRecipient}
+								/>
+							</div>
+							<div className="flex items-center gap-2">
+								<Button
+									type="submit"
+									size="sm"
+									loading={addingRecipient}
+									disabled={!newRecipientName.trim() || !newRecipientEmail.trim()}
 								>
-									<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-										<Input
-											placeholder="Name"
-											value={newRecipientName}
-											onChange={(e) => setNewRecipientName(e.target.value)}
-											disabled={addingRecipient}
-										/>
-										<Input
-											type="email"
-											placeholder="email@example.com"
-											value={newRecipientEmail}
-											onChange={(e) => setNewRecipientEmail(e.target.value)}
-											disabled={addingRecipient}
-										/>
-									</div>
-									<div className="flex items-center gap-2">
-										<Button
-											type="submit"
-											size="sm"
-											disabled={
-												!newRecipientName.trim() || !newRecipientEmail.trim() || addingRecipient
-											}
-										>
-											{addingRecipient && <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />}
-											Add Recipient
-										</Button>
-										<Button
-											type="button"
-											variant="ghost"
-											size="sm"
-											onClick={() => setShowAddRecipient(false)}
-										>
-											Cancel
-										</Button>
-									</div>
-								</form>
-							)}
-
-							{recipients.length === 0 ? (
-								<div className="rounded-basalt-lg bg-basalt-secondary p-6 text-center">
-									<Users
-										className="h-8 w-8 text-basalt-muted-foreground/40 mx-auto mb-2"
-										strokeWidth={1.5}
-									/>
-									<p className="text-basalt-xs text-basalt-muted-foreground">
-										No recipients yet. Add one to start sending emails.
-									</p>
-								</div>
-							) : (
-								<div className="rounded-basalt-lg bg-basalt-secondary p-1 overflow-x-auto">
-									{recipients.map((r) => (
-										<div key={r.id} className="flex items-center gap-3 px-3 py-2.5">
-											<div className="min-w-0 flex-1">
-												<p className="text-basalt-sm font-medium text-basalt-foreground truncate">
-													{r.name}
-												</p>
-												<p className="text-basalt-xs text-basalt-muted-foreground truncate">
-													{r.email}
-												</p>
-											</div>
-											<Button
-												variant="ghost"
-												size="sm"
-												onClick={() => setRecipientToDelete(r)}
-												disabled={deletingRecipientId === r.id}
-												className="text-basalt-muted-foreground hover:text-basalt-destructive"
-											>
-												{deletingRecipientId === r.id ? (
-													<Loader2 className="h-3.5 w-3.5 animate-spin" />
-												) : (
-													<Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
-												)}
-											</Button>
-										</div>
-									))}
-								</div>
-							)}
-						</>
+									Add Recipient
+								</Button>
+								<Button
+									type="button"
+									variant="ghost"
+									size="sm"
+									onClick={() => setShowAddRecipient(false)}
+								>
+									Cancel
+								</Button>
+							</div>
+						</form>
 					)}
 				</LayerCard.Body>
+				{!allowUnknown &&
+					(recipients.length === 0 ? (
+						<LayerCard.Empty
+							icon={<Users />}
+							title="No recipients yet"
+							description="Add one to start sending emails."
+						/>
+					) : (
+						<LayerCard.Well>
+							<div className="divide-y divide-basalt-border/50">
+								{recipients.map((r) => (
+									<div key={r.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+										<div className="min-w-0 flex-1">
+											<p className="text-basalt-sm font-medium text-basalt-foreground truncate">
+												{r.name}
+											</p>
+											<p className="text-basalt-xs text-basalt-muted-foreground truncate">
+												{r.email}
+											</p>
+										</div>
+										<Button
+											variant="ghost"
+											size="icon-sm"
+											aria-label={`Remove ${r.name}`}
+											loading={deletingRecipientId === r.id}
+											icon={<Trash2 />}
+											onClick={() => setRecipientToDelete(r)}
+											className="text-basalt-muted-foreground hover:text-basalt-danger"
+										/>
+									</div>
+								))}
+							</div>
+						</LayerCard.Well>
+					))}
 			</LayerCard>
 
 			{/* Templates card */}
 			<LayerCard>
 				<LayerCard.Header>
-					<div className="flex items-center justify-between">
-						<div>
-							<h3 className="text-basalt-base">Templates</h3>
-							<p>Email templates for this project ({templates.length}).</p>
-						</div>
-						<Button
-							variant="outline"
-							size="sm"
-							onClick={() => void navigate(`/templates/new?projectId=${projectId}`)}
-						>
-							<Plus className="h-3.5 w-3.5 mr-1" strokeWidth={1.5} />
-							Add
-						</Button>
+					<div className="min-w-0 space-y-1">
+						<LayerCard.Title>Templates</LayerCard.Title>
+						<LayerCard.Description>
+							Email templates for this project ({templates.length}).
+						</LayerCard.Description>
 					</div>
+					<Button
+						variant="outline"
+						size="sm"
+						icon={<Plus />}
+						onClick={() => void navigate(`/templates/new?projectId=${projectId}`)}
+					>
+						Add
+					</Button>
 				</LayerCard.Header>
-				<LayerCard.Body>
-					{templates.length === 0 ? (
-						<div className="rounded-basalt-lg bg-basalt-secondary p-6 text-center">
-							<FileText
-								className="h-8 w-8 text-basalt-muted-foreground/40 mx-auto mb-2"
-								strokeWidth={1.5}
-							/>
-							<p className="text-basalt-xs text-basalt-muted-foreground">No templates yet.</p>
-						</div>
-					) : (
-						<div className="rounded-basalt-lg bg-basalt-secondary p-1 overflow-x-auto">
+				{templates.length === 0 ? (
+					<LayerCard.Empty icon={<FileText />} title="No templates yet" />
+				) : (
+					<LayerCard.Well>
+						<div className="divide-y divide-basalt-border/50">
 							{templates.map((t) => (
 								<Link
 									key={t.id}
 									to={`/templates/${t.id}`}
-									className="flex items-center gap-3 px-3 py-2.5 hover:bg-basalt-hover/30 transition-colors"
+									className="flex items-center gap-3 rounded-basalt-sm px-2 py-3 hover:bg-basalt-hover/50 transition-colors"
 								>
 									<div className="min-w-0 flex-1">
 										<p className="text-basalt-sm font-medium text-basalt-foreground truncate">
@@ -739,28 +680,31 @@ export function ProjectDetailPage() {
 										</p>
 										<p className="text-basalt-xs text-basalt-muted-foreground truncate">
 											<span className="font-mono">{t.slug}</span>
-											<span className="mx-1.5 text-basalt-border">·</span>
+											<span className="mx-2 text-basalt-border">·</span>
 											<span>{t.subject}</span>
 										</p>
 									</div>
 								</Link>
 							))}
 						</div>
-					)}
-				</LayerCard.Body>
+					</LayerCard.Well>
+				)}
 			</LayerCard>
 
 			{/* Danger zone */}
-			<LayerCard className="ring-1 ring-basalt-destructive/30">
+			<LayerCard>
 				<LayerCard.Header>
-					<h3 className="text-basalt-base text-basalt-destructive">Danger Zone</h3>
-					<p>Permanently delete this project and all associated data.</p>
+					<div className="min-w-0 space-y-1">
+						<LayerCard.Title className="text-basalt-danger">Danger Zone</LayerCard.Title>
+						<LayerCard.Description>
+							Permanently delete this project and all associated data.
+						</LayerCard.Description>
+					</div>
 				</LayerCard.Header>
 				<LayerCard.Body>
 					<Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
 						<DialogTrigger asChild>
-							<Button variant="destructive" size="sm">
-								<Trash2 className="h-3.5 w-3.5 mr-1.5" strokeWidth={1.5} />
+							<Button variant="destructive" size="sm" icon={<Trash2 />}>
 								Delete Project
 							</Button>
 						</DialogTrigger>
@@ -782,10 +726,9 @@ export function ProjectDetailPage() {
 								</Button>
 								<Button
 									variant="destructive"
+									loading={deleting}
 									onClick={() => void handleDeleteProject()}
-									disabled={deleting}
 								>
-									{deleting && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
 									Delete
 								</Button>
 							</DialogFooter>
@@ -820,12 +763,11 @@ export function ProjectDetailPage() {
 						</Button>
 						<Button
 							variant="destructive"
+							loading={deletingRecipientId !== null}
 							onClick={() => {
 								if (recipientToDelete) void handleDeleteRecipient(recipientToDelete.id);
 							}}
-							disabled={deletingRecipientId !== null}
 						>
-							{deletingRecipientId !== null && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
 							Remove
 						</Button>
 					</DialogFooter>

@@ -1,4 +1,5 @@
-import { Button, toast } from "@nocoo/basalt";
+import { Button, LayerCard, toast } from "@nocoo/basalt";
+import { Banner } from "@nocoo/basalt/components/banner";
 import {
 	AlertCircle,
 	ArrowRight,
@@ -12,7 +13,6 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 
 import { ProjectsListSkeleton } from "@/components/skeletons";
-import { cn } from "@/lib/utils";
 
 interface ProviderSummary {
 	id: string;
@@ -53,7 +53,7 @@ function HealthBadge({ loading, health }: { loading: boolean; health: HealthStat
 	if (!health.configValid) {
 		return (
 			<span
-				className="inline-flex items-center gap-1 text-basalt-xs text-basalt-destructive"
+				className="inline-flex items-center gap-1 text-basalt-xs text-basalt-danger"
 				title={health.configError ?? "Invalid config"}
 			>
 				<XCircle className="h-3 w-3" strokeWidth={1.5} />
@@ -64,7 +64,7 @@ function HealthBadge({ loading, health }: { loading: boolean; health: HealthStat
 	if (health.reachable === false) {
 		return (
 			<span
-				className="inline-flex items-center gap-1 text-basalt-xs text-basalt-warning dark:text-basalt-warning"
+				className="inline-flex items-center gap-1 text-basalt-xs text-basalt-warning"
 				title={health.reachableError ?? "Unreachable"}
 			>
 				<AlertCircle className="h-3 w-3" strokeWidth={1.5} />
@@ -73,7 +73,7 @@ function HealthBadge({ loading, health }: { loading: boolean; health: HealthStat
 		);
 	}
 	return (
-		<span className="inline-flex items-center gap-1 text-basalt-xs text-basalt-success dark:text-basalt-success">
+		<span className="inline-flex items-center gap-1 text-basalt-xs text-basalt-success">
 			<CheckCircle2 className="h-3 w-3" strokeWidth={1.5} />
 			Healthy
 		</span>
@@ -138,8 +138,7 @@ export function ProvidersPage() {
 						guarantee of delivery.
 					</p>
 				</div>
-				<Button size="sm" onClick={() => void navigate("/providers/new")}>
-					<Plus className="h-4 w-4 mr-1.5" strokeWidth={1.5} />
+				<Button size="sm" icon={<Plus />} onClick={() => void navigate("/providers/new")}>
 					New Provider
 				</Button>
 			</div>
@@ -147,76 +146,72 @@ export function ProvidersPage() {
 			{loading && !providers ? (
 				<ProjectsListSkeleton />
 			) : error && !providers ? (
-				<div className="rounded-lg border border-basalt-destructive/30 bg-basalt-destructive/5 p-6 text-center">
-					<p className="text-basalt-sm text-basalt-destructive">{error}</p>
-					<Button
-						variant="outline"
-						size="sm"
-						className="mt-3"
-						onClick={() => void fetchProviders()}
-					>
-						Retry
-					</Button>
-				</div>
+				<Banner
+					tone="danger"
+					title={error}
+					action={
+						<Banner.Action variant="secondary" onClick={() => void fetchProviders()}>
+							Retry
+						</Banner.Action>
+					}
+				/>
 			) : providers && providers.length === 0 ? (
-				<div className="rounded-basalt-lg bg-basalt-secondary p-8 text-center ring-1 ring-basalt-border/80 shadow-basalt-card">
-					<Server
-						className="h-10 w-10 text-basalt-muted-foreground/40 mx-auto mb-3"
-						strokeWidth={1.5}
+				<LayerCard>
+					<LayerCard.Empty
+						icon={<Server />}
+						title="No providers configured"
+						description="Add a Resend or Cloudflare provider to start sending emails."
+						action={
+							<Button size="sm" icon={<Plus />} onClick={() => void navigate("/providers/new")}>
+								Create Provider
+							</Button>
+						}
 					/>
-					<p className="text-basalt-sm font-medium text-basalt-foreground">
-						No providers configured
-					</p>
-					<p className="text-basalt-sm text-basalt-muted-foreground mt-1">
-						Add a Resend or Cloudflare provider to start sending emails.
-					</p>
-					<Button size="sm" className="mt-4" onClick={() => void navigate("/providers/new")}>
-						<Plus className="h-4 w-4 mr-1.5" strokeWidth={1.5} />
-						Create Provider
-					</Button>
-				</div>
+				</LayerCard>
 			) : (
 				<div className="relative">
 					{loading && providers && (
-						<div className="absolute inset-0 flex items-center justify-center bg-basalt-background/50 rounded-lg z-10">
+						<div className="absolute inset-0 flex items-center justify-center bg-basalt-background/50 rounded-basalt-card z-10">
 							<Loader2 className="h-5 w-5 animate-spin text-basalt-muted-foreground" />
 						</div>
 					)}
-					<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
+					<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 						{providers?.map((p) => (
-							<Link
-								key={p.id}
-								to={`/providers/${p.id}`}
-								className={cn(
-									"group rounded-basalt-lg bg-basalt-secondary p-4 md:p-5 ring-1 ring-basalt-border/80 shadow-basalt-card transition-colors hover:bg-basalt-hover/60",
-								)}
-							>
-								<div className="flex items-center justify-between">
-									<div className="flex items-center gap-2.5 min-w-0">
-										<div className="shrink-0 rounded-md bg-basalt-card p-1.5">
-											<Server className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
+							<LayerCard key={p.id} asChild>
+								<Link
+									to={`/providers/${p.id}`}
+									className="group block transition-colors hover:bg-basalt-hover/60"
+								>
+									<div className="flex items-center justify-between gap-2">
+										<div className="flex items-center gap-3 min-w-0">
+											<div className="shrink-0 rounded-basalt-sm bg-basalt-card p-2">
+												<Server
+													className="h-4 w-4 text-basalt-muted-foreground"
+													strokeWidth={1.5}
+												/>
+											</div>
+											<div className="min-w-0">
+												<p className="text-basalt-sm font-medium text-basalt-foreground truncate">
+													{p.name}
+												</p>
+												<p className="text-basalt-xs text-basalt-muted-foreground truncate">
+													{p.type} · {p.domain}
+												</p>
+											</div>
 										</div>
-										<div className="min-w-0">
-											<p className="text-basalt-sm font-medium text-basalt-foreground truncate">
-												{p.name}
-											</p>
-											<p className="text-basalt-xs text-basalt-muted-foreground truncate">
-												{p.type} · {p.domain}
-											</p>
-										</div>
+										<ArrowRight
+											className="shrink-0 h-3.5 w-3.5 text-basalt-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+											strokeWidth={1.5}
+										/>
 									</div>
-									<ArrowRight
-										className="shrink-0 h-3.5 w-3.5 text-basalt-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-200 ml-2"
-										strokeWidth={1.5}
-									/>
-								</div>
-								<div className="pl-[34px] mt-2">
-									<HealthBadge
-										loading={healthLoadingById[p.id] ?? false}
-										health={healthById[p.id] ?? null}
-									/>
-								</div>
-							</Link>
+									<div className="ps-11 mt-2">
+										<HealthBadge
+											loading={healthLoadingById[p.id] ?? false}
+											health={healthById[p.id] ?? null}
+										/>
+									</div>
+								</Link>
+							</LayerCard>
 						))}
 					</div>
 				</div>

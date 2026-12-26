@@ -1,4 +1,5 @@
-import { Button, toast } from "@nocoo/basalt";
+import { Button, LayerCard, toast } from "@nocoo/basalt";
+import { Banner } from "@nocoo/basalt/components/banner";
 import { ArrowRight, FolderKanban, Loader2, Mail, Plus } from "@nocoo/basalt/icons";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
@@ -52,8 +53,7 @@ export function ProjectsPage() {
 						Manage email relay projects, quotas, and webhook tokens.
 					</p>
 				</div>
-				<Button size="sm" onClick={() => void navigate("/projects/new")}>
-					<Plus className="h-4 w-4 mr-1.5" strokeWidth={1.5} />
+				<Button size="sm" icon={<Plus />} onClick={() => void navigate("/projects/new")}>
 					New Project
 				</Button>
 			</div>
@@ -62,70 +62,72 @@ export function ProjectsPage() {
 			{loading && !projects ? (
 				<ProjectsListSkeleton />
 			) : error && !projects ? (
-				<div className="rounded-lg border border-basalt-destructive/30 bg-basalt-destructive/5 p-6 text-center">
-					<p className="text-basalt-sm text-basalt-destructive">{error}</p>
-					<Button variant="outline" size="sm" className="mt-3" onClick={() => void fetchProjects()}>
-						Retry
-					</Button>
-				</div>
+				<Banner
+					tone="danger"
+					title={error}
+					action={
+						<Banner.Action variant="secondary" onClick={() => void fetchProjects()}>
+							Retry
+						</Banner.Action>
+					}
+				/>
 			) : projects && projects.length === 0 ? (
-				<div className="rounded-basalt-lg bg-basalt-secondary p-8 text-center ring-1 ring-basalt-border/80 shadow-basalt-card">
-					<FolderKanban
-						className="h-10 w-10 text-basalt-muted-foreground/40 mx-auto mb-3"
-						strokeWidth={1.5}
+				<LayerCard>
+					<LayerCard.Empty
+						icon={<FolderKanban />}
+						title="No projects yet"
+						description="Create your first project to start sending emails."
+						action={
+							<Button size="sm" icon={<Plus />} onClick={() => void navigate("/projects/new")}>
+								Create Project
+							</Button>
+						}
 					/>
-					<p className="text-basalt-sm font-medium text-basalt-foreground">No projects yet</p>
-					<p className="text-basalt-sm text-basalt-muted-foreground mt-1">
-						Create your first project to start sending emails.
-					</p>
-					<Button size="sm" className="mt-4" onClick={() => void navigate("/projects/new")}>
-						<Plus className="h-4 w-4 mr-1.5" strokeWidth={1.5} />
-						Create Project
-					</Button>
-				</div>
+				</LayerCard>
 			) : (
 				<div className="relative">
 					{/* Loading overlay for refetches */}
 					{loading && projects && (
-						<div className="absolute inset-0 flex items-center justify-center bg-basalt-background/50 rounded-lg z-10">
+						<div className="absolute inset-0 flex items-center justify-center bg-basalt-background/50 rounded-basalt-card z-10">
 							<Loader2 className="h-5 w-5 animate-spin text-basalt-muted-foreground" />
 						</div>
 					)}
 
-					<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
+					<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 						{projects?.map((project) => (
-							<Link
-								key={project.id}
-								to={`/projects/${project.id}`}
-								className="group rounded-basalt-lg bg-basalt-secondary p-4 md:p-5 ring-1 ring-basalt-border/80 shadow-basalt-card transition-colors hover:bg-basalt-hover/60"
-							>
-								<div className="flex items-center justify-between">
-									<div className="flex items-center gap-2.5 min-w-0">
-										<div className="shrink-0 rounded-md bg-basalt-card p-1.5">
-											<Mail className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
+							<LayerCard key={project.id} asChild>
+								<Link
+									to={`/projects/${project.id}`}
+									className="group block transition-colors hover:bg-basalt-hover/60"
+								>
+									<div className="flex items-center justify-between gap-2">
+										<div className="flex items-center gap-3 min-w-0">
+											<div className="shrink-0 rounded-basalt-sm bg-basalt-card p-2">
+												<Mail className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
+											</div>
+											<div className="min-w-0">
+												<p className="text-basalt-sm font-medium text-basalt-foreground truncate">
+													{project.name}
+												</p>
+												<p className="text-basalt-xs text-basalt-muted-foreground truncate">
+													{project.from_name} · {project.email_prefix} · {project.quota_daily}/day ·{" "}
+													{project.quota_monthly}/mo
+												</p>
+											</div>
 										</div>
-										<div className="min-w-0">
-											<p className="text-basalt-sm font-medium text-basalt-foreground truncate">
-												{project.name}
-											</p>
-											<p className="text-basalt-xs text-basalt-muted-foreground truncate">
-												{project.from_name} · {project.email_prefix} · {project.quota_daily}/day ·{" "}
-												{project.quota_monthly}/mo
-											</p>
-										</div>
+										<ArrowRight
+											className="shrink-0 h-3.5 w-3.5 text-basalt-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+											strokeWidth={1.5}
+										/>
 									</div>
-									<ArrowRight
-										className="shrink-0 h-3.5 w-3.5 text-basalt-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-200 ml-2"
-										strokeWidth={1.5}
-									/>
-								</div>
 
-								{project.description && (
-									<p className="text-basalt-xs text-basalt-muted-foreground mt-2 line-clamp-1 pl-[34px]">
-										{project.description}
-									</p>
-								)}
-							</Link>
+									{project.description && (
+										<p className="text-basalt-xs text-basalt-muted-foreground mt-2 line-clamp-1 ps-11">
+											{project.description}
+										</p>
+									)}
+								</Link>
+							</LayerCard>
 						))}
 					</div>
 				</div>

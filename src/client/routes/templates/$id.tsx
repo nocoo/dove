@@ -1,4 +1,5 @@
 import { Button, Input, Label, LayerCard, toast } from "@nocoo/basalt";
+import { Banner } from "@nocoo/basalt/components/banner";
 import {
 	Dialog,
 	DialogContent,
@@ -16,7 +17,7 @@ import {
 	SelectValue,
 } from "@nocoo/basalt/components/select";
 import { Textarea } from "@nocoo/basalt/components/textarea";
-import { Eye, Loader2, Plus, Send, Trash2 } from "@nocoo/basalt/icons";
+import { Eye, Plus, Send, Trash2 } from "@nocoo/basalt/icons";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 
@@ -280,17 +281,15 @@ export function TemplateDetailPage() {
 
 	if (error && !template) {
 		return (
-			<div className="rounded-lg border border-basalt-destructive/30 bg-basalt-destructive/5 p-6 text-center">
-				<p className="text-basalt-sm text-basalt-destructive">{error}</p>
-				<Button
-					variant="outline"
-					size="sm"
-					className="mt-3"
-					onClick={() => void navigate("/templates")}
-				>
-					Back to Templates
-				</Button>
-			</div>
+			<Banner
+				tone="danger"
+				title={error}
+				action={
+					<Banner.Action variant="secondary" onClick={() => void navigate("/templates")}>
+						Back to Templates
+					</Banner.Action>
+				}
+			/>
 		);
 	}
 
@@ -298,18 +297,25 @@ export function TemplateDetailPage() {
 		<div className="flex flex-col gap-6">
 			{/* Unsaved changes bar */}
 			{dirty && (
-				<div className="flex items-center gap-3 rounded-lg border border-basalt-primary/20 bg-basalt-primary/5 px-4 py-3">
-					<p className="text-basalt-sm text-basalt-muted-foreground flex-1">
-						You have unsaved changes.
-					</p>
-					<Button size="sm" variant="outline" onClick={resetForm}>
-						Reset
-					</Button>
-					<Button size="sm" onClick={() => void handleSave()} disabled={saving || !name.trim()}>
-						{saving && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
-						Save Changes
-					</Button>
-				</div>
+				<Banner
+					tone="info"
+					size="sm"
+					description="You have unsaved changes."
+					action={
+						<>
+							<Banner.Action variant="secondary" onClick={resetForm}>
+								Reset
+							</Banner.Action>
+							<Banner.Action
+								onClick={() => void handleSave()}
+								disabled={!name.trim()}
+								loading={saving}
+							>
+								Save Changes
+							</Banner.Action>
+						</>
+					}
+				/>
 			)}
 
 			<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -317,8 +323,10 @@ export function TemplateDetailPage() {
 				<div className="flex flex-col gap-6">
 					<LayerCard>
 						<LayerCard.Header>
-							<h3 className="text-basalt-base">Template Settings</h3>
-							<p>Name, slug, and subject line.</p>
+							<div className="min-w-0 space-y-1">
+								<LayerCard.Title>Template Settings</LayerCard.Title>
+								<LayerCard.Description>Name, slug, and subject line.</LayerCard.Description>
+							</div>
 						</LayerCard.Header>
 						<LayerCard.Body className="flex flex-col gap-4">
 							<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -356,15 +364,19 @@ export function TemplateDetailPage() {
 
 					<LayerCard>
 						<LayerCard.Header>
-							<h3 className="text-basalt-base">Body (Markdown)</h3>
-							<p>Use {"{{variable_name}}"} for dynamic content.</p>
+							<div className="min-w-0 space-y-1">
+								<LayerCard.Title>Body (Markdown)</LayerCard.Title>
+								<LayerCard.Description>
+									Use {"{{variable_name}}"} for dynamic content.
+								</LayerCard.Description>
+							</div>
 						</LayerCard.Header>
 						<LayerCard.Body>
 							<Textarea
 								value={bodyMarkdown}
 								onChange={(e) => setBodyMarkdown(e.target.value)}
 								rows={16}
-								className="font-mono text-basalt-sm"
+								className="font-mono"
 							/>
 						</LayerCard.Body>
 					</LayerCard>
@@ -372,34 +384,35 @@ export function TemplateDetailPage() {
 					{/* Variables */}
 					<LayerCard>
 						<LayerCard.Header>
-							<div className="flex items-center justify-between">
-								<div>
-									<h3 className="text-basalt-base">Variables</h3>
-									<p>Declare template variables with types and defaults.</p>
-								</div>
-								<Button variant="outline" size="sm" onClick={addVariable}>
-									<Plus className="h-3.5 w-3.5 mr-1" strokeWidth={1.5} />
-									Add
-								</Button>
+							<div className="min-w-0 space-y-1">
+								<LayerCard.Title>Variables</LayerCard.Title>
+								<LayerCard.Description>
+									Declare template variables with types and defaults.
+								</LayerCard.Description>
 							</div>
+							<Button variant="outline" size="sm" icon={<Plus />} onClick={addVariable}>
+								Add
+							</Button>
 						</LayerCard.Header>
-						<LayerCard.Body className="flex flex-col gap-2">
-							{variables.length === 0 ? (
-								<p className="text-basalt-xs text-basalt-muted-foreground text-center py-3">
-									No variables declared. Add one to validate template inputs.
-								</p>
-							) : (
-								variables.map((v, i) => (
+						{variables.length === 0 ? (
+							<LayerCard.Empty
+								title="No variables declared"
+								description="Add one to validate template inputs."
+							/>
+						) : (
+							<LayerCard.Body className="flex flex-col gap-2">
+								{variables.map((v, i) => (
 									<div
 										key={v.uid}
-										className="flex items-start gap-2 rounded-basalt-md bg-basalt-muted/20 p-2.5"
+										className="flex items-start gap-2 rounded-basalt-md bg-basalt-card p-3"
 									>
 										<div className="grid grid-cols-2 sm:grid-cols-4 gap-2 flex-1">
 											<Input
+												size="sm"
 												placeholder="name"
 												value={v.name}
 												onChange={(e) => updateVariable(i, { name: e.target.value })}
-												className="font-mono text-basalt-xs h-8"
+												className="font-mono"
 											/>
 											<Select
 												value={v.type}
@@ -407,7 +420,7 @@ export function TemplateDetailPage() {
 													updateVariable(i, { type: val as Variable["type"] })
 												}
 											>
-												<SelectTrigger className="text-basalt-xs h-8">
+												<SelectTrigger size="sm">
 													<SelectValue />
 												</SelectTrigger>
 												<SelectContent>
@@ -422,7 +435,7 @@ export function TemplateDetailPage() {
 													updateVariable(i, { required: val === "required" })
 												}
 											>
-												<SelectTrigger className="text-basalt-xs h-8">
+												<SelectTrigger size="sm">
 													<SelectValue />
 												</SelectTrigger>
 												<SelectContent>
@@ -432,39 +445,38 @@ export function TemplateDetailPage() {
 											</Select>
 											{!v.required && (
 												<Input
+													size="sm"
 													placeholder="default"
 													value={v.default ?? ""}
 													onChange={(e) =>
 														updateVariable(i, { default: e.target.value || undefined })
 													}
-													className="text-basalt-xs h-8"
 												/>
 											)}
 										</div>
 										<Button
 											variant="ghost"
-											size="sm"
+											size="icon-sm"
+											aria-label="Remove variable"
+											icon={<Trash2 />}
 											onClick={() => removeVariable(i)}
-											className="text-basalt-muted-foreground hover:text-basalt-destructive h-8 w-8 p-0 shrink-0"
-										>
-											<Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
-										</Button>
+											className="text-basalt-muted-foreground hover:text-basalt-danger"
+										/>
 									</div>
-								))
-							)}
-						</LayerCard.Body>
+								))}
+							</LayerCard.Body>
+						)}
 					</LayerCard>
 
 					{/* Danger zone */}
-					<LayerCard className="ring-1 ring-basalt-destructive/30">
+					<LayerCard>
 						<LayerCard.Header>
-							<h3 className="text-basalt-base text-basalt-destructive">Danger Zone</h3>
+							<LayerCard.Title className="text-basalt-danger">Danger Zone</LayerCard.Title>
 						</LayerCard.Header>
 						<LayerCard.Body>
 							<Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
 								<DialogTrigger asChild>
-									<Button variant="destructive" size="sm">
-										<Trash2 className="h-3.5 w-3.5 mr-1.5" strokeWidth={1.5} />
+									<Button variant="destructive" size="sm" icon={<Trash2 />}>
 										Delete Template
 									</Button>
 								</DialogTrigger>
@@ -486,10 +498,9 @@ export function TemplateDetailPage() {
 										</Button>
 										<Button
 											variant="destructive"
+											loading={deleting}
 											onClick={() => void handleDelete()}
-											disabled={deleting}
 										>
-											{deleting && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
 											Delete
 										</Button>
 									</DialogFooter>
@@ -502,23 +513,19 @@ export function TemplateDetailPage() {
 				{/* Right: Preview */}
 				<LayerCard className="sticky top-0 self-start">
 					<LayerCard.Header>
-						<h3 className="text-basalt-base">Preview</h3>
-						<p>Rendered email output.</p>
-						<div className="ml-auto">
-							<Button
-								size="sm"
-								variant="outline"
-								onClick={() => void handlePreview()}
-								disabled={previewing}
-							>
-								{previewing ? (
-									<Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />
-								) : (
-									<Eye className="h-3.5 w-3.5 mr-1" strokeWidth={1.5} />
-								)}
-								Render
-							</Button>
+						<div className="min-w-0 space-y-1">
+							<LayerCard.Title>Preview</LayerCard.Title>
+							<LayerCard.Description>Rendered email output.</LayerCard.Description>
 						</div>
+						<Button
+							size="sm"
+							variant="outline"
+							icon={<Eye />}
+							loading={previewing}
+							onClick={() => void handlePreview()}
+						>
+							Render
+						</Button>
 					</LayerCard.Header>
 					<LayerCard.Body className="flex flex-col gap-4">
 						{/* Preview variables input */}
@@ -533,11 +540,11 @@ export function TemplateDetailPage() {
 											{v.name}
 										</span>
 										<Input
+											size="sm"
 											value={previewVars[v.name] ?? v.default ?? ""}
 											onChange={(e) =>
 												setPreviewVars((prev) => ({ ...prev, [v.name]: e.target.value }))
 											}
-											className="text-basalt-xs h-7"
 											placeholder={v.default ?? (v.required ? "required" : "optional")}
 										/>
 									</div>
@@ -557,14 +564,14 @@ export function TemplateDetailPage() {
 						)}
 
 						{previewHtml ? (
-							<div className="rounded-lg border border-basalt-border bg-basalt-background p-4 overflow-auto max-h-[500px]">
+							<div className="rounded-basalt-md border border-basalt-border bg-basalt-background p-4 overflow-auto max-h-128">
 								<div
 									className="prose prose-sm max-w-none text-basalt-foreground"
 									dangerouslySetInnerHTML={{ __html: previewHtml }}
 								/>
 							</div>
 						) : (
-							<div className="flex items-center justify-center py-8 rounded-basalt-lg bg-basalt-secondary">
+							<div className="flex items-center justify-center py-8 rounded-basalt-md bg-basalt-card">
 								<p className="text-basalt-xs text-basalt-muted-foreground">
 									Click &quot;Render&quot; to preview the template.
 								</p>
@@ -577,29 +584,26 @@ export function TemplateDetailPage() {
 							</p>
 							<div className="flex items-center gap-2">
 								<Input
+									size="sm"
 									type="email"
 									placeholder="recipient@example.com"
 									value={testTo}
 									onChange={(e) => setTestTo(e.target.value)}
-									className="text-basalt-sm h-8"
 								/>
 								<Button
 									size="sm"
 									variant="outline"
+									icon={<Send />}
+									loading={sending}
 									onClick={() => void handleTestSend()}
-									disabled={sending || !testTo.trim()}
+									disabled={!testTo.trim()}
 								>
-									{sending ? (
-										<Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />
-									) : (
-										<Send className="h-3.5 w-3.5 mr-1" strokeWidth={1.5} />
-									)}
 									Send
 								</Button>
 							</div>
 							{sendResult && (
 								<p
-									className={`text-basalt-xs mt-2 ${sendResult.ok ? "text-basalt-success" : "text-basalt-destructive"}`}
+									className={`text-basalt-xs mt-2 ${sendResult.ok ? "text-basalt-success" : "text-basalt-danger"}`}
 								>
 									{sendResult.ok ? "✓ " : "✗ "}
 									{sendResult.message}

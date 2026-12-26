@@ -1,4 +1,5 @@
 import { Button, Input, Label, LayerCard, toast } from "@nocoo/basalt";
+import { Banner } from "@nocoo/basalt/components/banner";
 import {
 	Dialog,
 	DialogContent,
@@ -168,14 +169,15 @@ export function ProviderDetailPage() {
 
 	if (loadError || !record) {
 		return (
-			<div className="rounded-lg border border-basalt-destructive/30 bg-basalt-destructive/5 p-6 text-center">
-				<p className="text-basalt-sm text-basalt-destructive">
-					{loadError ?? "Provider not found"}
-				</p>
-				<Button variant="outline" size="sm" className="mt-3" onClick={() => void fetchRecord()}>
-					Retry
-				</Button>
-			</div>
+			<Banner
+				tone="danger"
+				title={loadError ?? "Provider not found"}
+				action={
+					<Banner.Action variant="secondary" onClick={() => void fetchRecord()}>
+						Retry
+					</Banner.Action>
+				}
+			/>
 		);
 	}
 
@@ -191,11 +193,15 @@ export function ProviderDetailPage() {
 
 				<LayerCard>
 					<LayerCard.Header>
-						<h3>Settings</h3>
-						<p>The API key is masked; retype it to change it.</p>
+						<div className="min-w-0 space-y-1">
+							<LayerCard.Title>Settings</LayerCard.Title>
+							<LayerCard.Description>
+								The API key is masked; retype it to change it.
+							</LayerCard.Description>
+						</div>
 					</LayerCard.Header>
 					<LayerCard.Body>
-						<form onSubmit={(e) => void handleSave(e)} className="flex flex-col gap-5">
+						<form onSubmit={(e) => void handleSave(e)} className="flex flex-col gap-4">
 							<div className="flex flex-col gap-2">
 								<Label htmlFor="name">Name</Label>
 								<Input
@@ -223,7 +229,7 @@ export function ProviderDetailPage() {
 									</SelectContent>
 								</Select>
 								{type !== record.type && (
-									<p className="text-basalt-xs text-basalt-warning dark:text-basalt-warning">
+									<p className="text-basalt-xs text-basalt-warning">
 										Type change: retype the API key before saving.
 									</p>
 								)}
@@ -270,11 +276,10 @@ export function ProviderDetailPage() {
 								</p>
 							)}
 
-							{error && <p className="text-basalt-sm text-basalt-destructive">{error}</p>}
+							{error && <p className="text-basalt-sm text-basalt-danger">{error}</p>}
 
-							<div className="flex items-center gap-3 pt-1">
-								<Button type="submit" disabled={!canSubmit}>
-									{saving && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
+							<div className="flex items-center gap-3 pt-2">
+								<Button type="submit" loading={saving} disabled={!canSubmit}>
 									Save changes
 								</Button>
 								<span
@@ -290,19 +295,23 @@ export function ProviderDetailPage() {
 					</LayerCard.Body>
 				</LayerCard>
 
-				<LayerCard className="border-basalt-destructive/40">
+				<LayerCard>
 					<LayerCard.Header>
-						<h3>Danger Zone</h3>
-						<p>Deleting a provider is blocked while any project still references it.</p>
+						<div className="min-w-0 space-y-1">
+							<LayerCard.Title className="text-basalt-danger">Danger Zone</LayerCard.Title>
+							<LayerCard.Description>
+								Deleting a provider is blocked while any project still references it.
+							</LayerCard.Description>
+						</div>
 					</LayerCard.Header>
 					<LayerCard.Body>
 						<Button
-							variant="outline"
+							variant="destructive"
+							size="sm"
+							icon={<Trash2 />}
 							onClick={() => setConfirmOpen(true)}
 							disabled={deleting}
-							className="text-basalt-destructive hover:text-basalt-destructive"
 						>
-							<Trash2 className="h-4 w-4 mr-1.5" strokeWidth={1.5} />
 							Delete Provider
 						</Button>
 					</LayerCard.Body>
@@ -322,8 +331,7 @@ export function ProviderDetailPage() {
 						<Button variant="outline" onClick={() => setConfirmOpen(false)} disabled={deleting}>
 							Cancel
 						</Button>
-						<Button variant="destructive" onClick={() => void handleDelete()} disabled={deleting}>
-							{deleting && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
+						<Button variant="destructive" loading={deleting} onClick={() => void handleDelete()}>
 							Delete
 						</Button>
 					</DialogFooter>

@@ -1,4 +1,5 @@
-import { Button, toast } from "@nocoo/basalt";
+import { Button, LayerCard, toast } from "@nocoo/basalt";
+import { Banner } from "@nocoo/basalt/components/banner";
 import { FileText, Plus } from "@nocoo/basalt/icons";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
@@ -73,8 +74,7 @@ export function TemplatesPage() {
 						Email templates across all projects.
 					</p>
 				</div>
-				<Button size="sm" onClick={() => void navigate("/templates/new")}>
-					<Plus className="h-4 w-4 mr-1.5" strokeWidth={1.5} />
+				<Button size="sm" icon={<Plus />} onClick={() => void navigate("/templates/new")}>
 					New Template
 				</Button>
 			</div>
@@ -83,27 +83,28 @@ export function TemplatesPage() {
 			{loading && !templates ? (
 				<TemplatesListSkeleton />
 			) : error && !templates ? (
-				<div className="rounded-lg border border-basalt-destructive/30 bg-basalt-destructive/5 p-6 text-center">
-					<p className="text-basalt-sm text-basalt-destructive">{error}</p>
-					<Button variant="outline" size="sm" className="mt-3" onClick={() => void fetchData()}>
-						Retry
-					</Button>
-				</div>
+				<Banner
+					tone="danger"
+					title={error}
+					action={
+						<Banner.Action variant="secondary" onClick={() => void fetchData()}>
+							Retry
+						</Banner.Action>
+					}
+				/>
 			) : templates && templates.length === 0 ? (
-				<div className="rounded-basalt-lg bg-basalt-secondary p-8 text-center ring-1 ring-basalt-border/80 shadow-basalt-card">
-					<FileText
-						className="h-10 w-10 text-basalt-muted-foreground/40 mx-auto mb-3"
-						strokeWidth={1.5}
+				<LayerCard>
+					<LayerCard.Empty
+						icon={<FileText />}
+						title="No templates yet"
+						description="Create a template to define reusable email content."
+						action={
+							<Button size="sm" icon={<Plus />} onClick={() => void navigate("/templates/new")}>
+								Create Template
+							</Button>
+						}
 					/>
-					<p className="text-basalt-sm font-medium text-basalt-foreground">No templates yet</p>
-					<p className="text-basalt-sm text-basalt-muted-foreground mt-1">
-						Create a template to define reusable email content.
-					</p>
-					<Button size="sm" className="mt-4" onClick={() => void navigate("/templates/new")}>
-						<Plus className="h-4 w-4 mr-1.5" strokeWidth={1.5} />
-						Create Template
-					</Button>
-				</div>
+				</LayerCard>
 			) : (
 				<div className="flex flex-col gap-6">
 					{Array.from(grouped.entries()).map(([projectId, tmps]) => (
@@ -111,32 +112,34 @@ export function TemplatesPage() {
 							<h2 className="text-basalt-sm font-medium text-basalt-muted-foreground uppercase tracking-wide mb-3">
 								{projectMap.get(projectId) ?? "Unknown Project"}
 							</h2>
-							<div className="divide-y divide-basalt-border/50 rounded-basalt-lg bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card overflow-hidden">
-								{tmps.map((t) => (
-									<Link
-										key={t.id}
-										to={`/templates/${t.id}`}
-										className="flex items-center gap-3 px-4 py-3 hover:bg-basalt-hover/50 transition-colors duration-150"
-									>
-										<div className="min-w-0 flex-1">
-											<p className="text-basalt-sm font-medium text-basalt-foreground truncate">
-												{t.name}
-											</p>
-											<p className="text-basalt-xs text-basalt-muted-foreground mt-0.5 truncate">
-												<span className="font-mono">{t.slug}</span>
-												<span className="mx-1.5 text-basalt-border">·</span>
-												<span>{t.subject}</span>
-											</p>
-										</div>
-										<time className="hidden sm:block text-basalt-xs text-basalt-muted-foreground tabular-nums shrink-0">
-											{new Date(t.updated_at).toLocaleDateString(undefined, {
-												month: "short",
-												day: "numeric",
-											})}
-										</time>
-									</Link>
-								))}
-							</div>
+							<LayerCard padding="none">
+								<div className="divide-y divide-basalt-border/50">
+									{tmps.map((t) => (
+										<Link
+											key={t.id}
+											to={`/templates/${t.id}`}
+											className="flex items-center gap-3 px-4 py-3 hover:bg-basalt-hover/50 transition-colors duration-150"
+										>
+											<div className="min-w-0 flex-1">
+												<p className="text-basalt-sm font-medium text-basalt-foreground truncate">
+													{t.name}
+												</p>
+												<p className="text-basalt-xs text-basalt-muted-foreground mt-1 truncate">
+													<span className="font-mono">{t.slug}</span>
+													<span className="mx-2 text-basalt-border">·</span>
+													<span>{t.subject}</span>
+												</p>
+											</div>
+											<time className="hidden sm:block text-basalt-xs text-basalt-muted-foreground tabular-nums shrink-0">
+												{new Date(t.updated_at).toLocaleDateString(undefined, {
+													month: "short",
+													day: "numeric",
+												})}
+											</time>
+										</Link>
+									))}
+								</div>
+							</LayerCard>
 						</div>
 					))}
 				</div>

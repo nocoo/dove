@@ -6,7 +6,6 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@nocoo/basalt/components/select";
-import { Loader2 } from "@nocoo/basalt/icons";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
@@ -59,7 +58,7 @@ export function NewProviderPage() {
 	}
 
 	const canSubmit =
-		name.trim() && domain.trim() && (type === "cloudflare" || apiKey.trim()) && !saving;
+		Boolean(name.trim() && domain.trim() && (type === "cloudflare" || apiKey.trim())) && !saving;
 
 	return (
 		<div className="flex flex-col gap-6 max-w-lg">
@@ -71,7 +70,7 @@ export function NewProviderPage() {
 				</p>
 			</div>
 
-			<form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-5">
+			<form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-4">
 				<div className="flex flex-col gap-2">
 					<Label htmlFor="name">Name</Label>
 					<Input
@@ -137,11 +136,10 @@ export function NewProviderPage() {
 					</p>
 				)}
 
-				{error && <p className="text-basalt-sm text-basalt-destructive">{error}</p>}
+				{error && <p className="text-basalt-sm text-basalt-danger">{error}</p>}
 
-				<div className="flex items-center gap-3 pt-1">
-					<Button type="submit" disabled={!canSubmit}>
-						{saving && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
+				<div className="flex items-center gap-3 pt-2">
+					<Button type="submit" loading={saving} disabled={!canSubmit}>
 						Create Provider
 					</Button>
 					<Button type="button" variant="outline" onClick={() => navigate(-1)} disabled={saving}>
