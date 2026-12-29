@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## v0.5.13
+
+### Fixed
+
+- Harden `/api/live` early return before `authSession`, add 2,000 ms D1 probe deadline, explicit missing-binding `503` (`status: "down"`), `checks.db`, remove raw `dbError` leak, and align `system1-live` headers (`charset=utf-8`, `no-store`, `nosniff`, `noindex`).
+
 ## v0.5.12
 
 ### Changed

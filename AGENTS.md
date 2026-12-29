@@ -22,7 +22,7 @@ Docs: [README](README.md) · [Dev & Deploy](docs/04-development.md) · [CHANGELO
 - **Test DB & dry-run**: `dove-db-test` is local-only (no remote `-test`). Harnesses reject remote URLs/creds and check `_test_marker` before writes.
 - **Coverage**: Keep `src/server/` & `src/lib/` >=99% stmts/funcs/lines, >=96% branches; `src/client/` is `L4`-covered — never hide logic in UI.
 - **Version & env**: Sync `package.json` & `src/server/lib/version.ts` (`APP_VERSION`); grep ignored `.env.local`/`.env.test` on port/URL/auth edits.
-- **CD**: `pipeline.yml` owns prod deploys (`b1-build` -> `.cloudflare/output`, `deploy-cli: cf`, checks `dove.hexly.ai/api/live`); never run `cf deploy` locally without `--dry-run`.
+- **CD**: `pipeline.yml` owns prod deploys (`b1-build` -> `.cloudflare/output`, `deploy-cli: cf`, checks `dove.hexly.ai/api/live`); never run `cf deploy` locally without `--dry-run`. For `/api/live` and monitoring setup, use `system1-live`.
 
 ## Quality Exceptions
 

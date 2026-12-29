@@ -20,42 +20,73 @@ import { templates } from "./routes/templates";
 import { webhook } from "./routes/webhook";
 import { webhookLogs } from "./routes/webhook-logs";
 
-const app = new Hono<{ Bindings: Env }>();
+export const LIVE_TIMEOUT_MS = 2_000;
 
-app.use("/*", authSession);
-
-app.get("/api/live", async (c) => {
-	const startTime = Date.now();
-	let dbConnected = false;
-	let dbError: string | null = null;
-
+async function withDeadline<T>(promise: Promise<T>, deadline: number): Promise<T> {
+	const remaining = deadline - Date.now();
+	if (remaining <= 0) throw new Error("live_timeout");
+	let timer: ReturnType<typeof setTimeout> | undefined;
 	try {
-		const result = await c.env.DB.prepare("SELECT 1 AS ping").first();
-		dbConnected = result !== null;
-	} catch (err) {
-		dbError = err instanceof Error ? err.message : "Unknown error";
+		return await Promise.race([
+			promise,
+			new Promise<never>((_, reject) => {
+				timer = setTimeout(() => reject(new Error("live_timeout")), remaining);
+			}),
+		]);
+	} finally {
+		if (timer !== undefined) clearTimeout(timer);
+	}
+}
+
+export async function handleLive(env: Env, timeoutMs = LIVE_TIMEOUT_MS): Promise<Response> {
+	const startTime = Date.now();
+	const deadline = startTime + timeoutMs;
+	let dbConnected = false;
+
+	if (!env.DB) {
+		console.error("live_check_missing_binding", "DB");
+	} else {
+		try {
+			const row = await withDeadline(
+				env.DB.prepare("SELECT 1 AS ok").first<{ ok: number }>(),
+				deadline,
+			);
+			if (row?.ok !== 1) throw new Error("unexpected_result");
+			dbConnected = true;
+		} catch (err) {
+			console.error("live_check_db_failed", err instanceof Error ? err.message : String(err));
+		}
 	}
 
-	const status = dbConnected ? "ok" : "error";
-	const statusCode = dbConnected ? 200 : 503;
-
-	c.header("cache-control", "no-store");
-
-	return c.json(
+	return Response.json(
 		{
-			status,
+			status: dbConnected ? "ok" : "down",
 			version: APP_VERSION,
 			component: "dove",
+			checks: { db: dbConnected ? "ok" : "error" },
 			timestamp: new Date().toISOString(),
 			uptime: (Date.now() - startTime) / 1000,
 			database: {
 				connected: dbConnected,
-				...(dbError ? { error: dbError } : {}),
 			},
 		},
-		statusCode,
+		{
+			status: dbConnected ? 200 : 503,
+			headers: {
+				"content-type": "application/json; charset=utf-8",
+				"cache-control": "no-store",
+				"x-content-type-options": "nosniff",
+				"x-robots-tag": "noindex",
+			},
+		},
 	);
-});
+}
+
+const app = new Hono<{ Bindings: Env }>();
+
+app.get("/api/live", (c) => handleLive(c.env));
+
+app.use("/*", authSession);
 
 app.route("/api/auth", auth);
 app.route("/api/projects", projects);
