@@ -392,7 +392,7 @@ export function ProjectDetailPage() {
 					</div>
 
 					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-						<div className="flex flex-col gap-2">
+						<div className="flex min-w-0 flex-col gap-2">
 							<Label htmlFor="email_prefix">Email Prefix</Label>
 							<Input
 								id="email_prefix"
@@ -401,7 +401,7 @@ export function ProjectDetailPage() {
 								maxLength={64}
 							/>
 						</div>
-						<div className="flex flex-col gap-2">
+						<div className="flex min-w-0 flex-col gap-2">
 							<Label htmlFor="from_name">From Name</Label>
 							<Input
 								id="from_name"
@@ -412,8 +412,8 @@ export function ProjectDetailPage() {
 						</div>
 					</div>
 
-					<div className="grid grid-cols-2 gap-4">
-						<div className="flex flex-col gap-2">
+					<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+						<div className="flex min-w-0 flex-col gap-2">
 							<Label htmlFor="quota_daily">Daily Quota</Label>
 							<Input
 								id="quota_daily"
@@ -423,7 +423,7 @@ export function ProjectDetailPage() {
 								min={1}
 							/>
 						</div>
-						<div className="flex flex-col gap-2">
+						<div className="flex min-w-0 flex-col gap-2">
 							<Label htmlFor="quota_monthly">Monthly Quota</Label>
 							<Input
 								id="quota_monthly"
@@ -544,9 +544,9 @@ export function ProjectDetailPage() {
 				<LayerCard.Body className="flex flex-col gap-3">
 					{/* Recipient mode toggle */}
 					<div className="flex items-center justify-between gap-3 rounded-basalt-md border border-basalt-border bg-basalt-card px-4 py-3">
-						<div className="flex items-center gap-3">
+						<div className="flex min-w-0 items-center gap-3">
 							<Globe className="h-4 w-4 text-basalt-muted-foreground shrink-0" strokeWidth={1.5} />
-							<div>
+							<div className="min-w-0">
 								<p className="text-basalt-sm font-medium">Accept any email address</p>
 								<p className="text-basalt-xs text-basalt-muted-foreground">
 									{allowUnknown
@@ -579,6 +579,7 @@ export function ProjectDetailPage() {
 									value={newRecipientName}
 									onChange={(e) => setNewRecipientName(e.target.value)}
 									disabled={addingRecipient}
+									className="min-w-0"
 								/>
 								<Input
 									type="email"
@@ -586,6 +587,7 @@ export function ProjectDetailPage() {
 									value={newRecipientEmail}
 									onChange={(e) => setNewRecipientEmail(e.target.value)}
 									disabled={addingRecipient}
+									className="min-w-0"
 								/>
 							</div>
 							<div className="flex items-center gap-2">

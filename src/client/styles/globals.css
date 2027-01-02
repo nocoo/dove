@@ -1,2 +1,18 @@
 @import "@nocoo/basalt/styles";
 @import "tailwindcss";
+
+@layer base {
+	html {
+		background-color: hsl(var(--basalt-background));
+	}
+
+	html,
+	body,
+	#root {
+		min-height: 100%;
+	}
+
+	body {
+		@apply bg-basalt-background text-basalt-foreground antialiased;
+	}
+}

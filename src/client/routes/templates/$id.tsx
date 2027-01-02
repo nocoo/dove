@@ -320,7 +320,7 @@ export function TemplateDetailPage() {
 
 			<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 				{/* Left: Editor */}
-				<div className="flex flex-col gap-6">
+				<div className="flex min-w-0 flex-col gap-6">
 					<LayerCard>
 						<LayerCard.Header>
 							<div className="min-w-0 space-y-1">
@@ -330,7 +330,7 @@ export function TemplateDetailPage() {
 						</LayerCard.Header>
 						<LayerCard.Body className="flex flex-col gap-4">
 							<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-								<div className="flex flex-col gap-2">
+								<div className="flex min-w-0 flex-col gap-2">
 									<Label htmlFor="name">Name</Label>
 									<Input
 										id="name"
@@ -339,7 +339,7 @@ export function TemplateDetailPage() {
 										maxLength={128}
 									/>
 								</div>
-								<div className="flex flex-col gap-2">
+								<div className="flex min-w-0 flex-col gap-2">
 									<Label htmlFor="slug">Slug</Label>
 									<Input
 										id="slug"
@@ -406,7 +406,7 @@ export function TemplateDetailPage() {
 										key={v.uid}
 										className="flex items-start gap-2 rounded-basalt-md bg-basalt-card p-3"
 									>
-										<div className="grid grid-cols-2 sm:grid-cols-4 gap-2 flex-1">
+										<div className="grid grid-cols-1 sm:grid-cols-4 gap-2 flex-1 min-w-0">
 											<Input
 												size="sm"
 												placeholder="name"
@@ -511,7 +511,7 @@ export function TemplateDetailPage() {
 				</div>
 
 				{/* Right: Preview */}
-				<LayerCard className="sticky top-0 self-start">
+				<LayerCard className="min-w-0 lg:sticky lg:top-0 self-start">
 					<LayerCard.Header>
 						<div className="min-w-0 space-y-1">
 							<LayerCard.Title>Preview</LayerCard.Title>
@@ -546,6 +546,7 @@ export function TemplateDetailPage() {
 												setPreviewVars((prev) => ({ ...prev, [v.name]: e.target.value }))
 											}
 											placeholder={v.default ?? (v.required ? "required" : "optional")}
+											className="min-w-0 flex-1"
 										/>
 									</div>
 								))}
@@ -589,6 +590,7 @@ export function TemplateDetailPage() {
 									placeholder="recipient@example.com"
 									value={testTo}
 									onChange={(e) => setTestTo(e.target.value)}
+									className="min-w-0 flex-1"
 								/>
 								<Button
 									size="sm"

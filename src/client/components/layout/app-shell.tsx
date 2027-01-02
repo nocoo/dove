@@ -9,8 +9,6 @@ import { ContentIsland, SidebarDrawer, SidebarProvider } from "@nocoo/basalt/com
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 
-import { useIsMobile } from "@/hooks/use-mobile";
-
 import { AppSidebar } from "./sidebar";
 
 interface AppShellProps {
@@ -36,7 +34,6 @@ function routeTitle(pathname: string) {
 export function AppShell({ children, breadcrumbs = [] }: AppShellProps) {
 	const [collapsed, setCollapsed] = useState(false);
 	const [mobileOpen, setMobileOpen] = useState(false);
-	const isMobile = useIsMobile();
 	const { pathname } = useLocation();
 	const mobileTriggerRef = useRef<HTMLButtonElement>(null);
 
@@ -54,19 +51,19 @@ export function AppShell({ children, breadcrumbs = [] }: AppShellProps) {
 
 	return (
 		<SidebarProvider collapsed={collapsed} onCollapsedChange={setCollapsed}>
-			<BasaltAppShell layout="workspace">
+			<BasaltAppShell>
 				<AppSkipLink>Skip to main content</AppSkipLink>
-				{!isMobile && <AppSidebar />}
+				<AppSidebar className="hidden md:flex" />
 				<AppMain>
 					<AppHeader
 						leading={
-							isMobile ? (
-								<AppHeaderMenuButton
-									ref={mobileTriggerRef}
-									onClick={() => setMobileOpen(true)}
-									aria-controls="mobile-navigation"
-								/>
-							) : undefined
+							<AppHeaderMenuButton
+								ref={mobileTriggerRef}
+								className="md:hidden"
+								onClick={() => setMobileOpen(true)}
+								aria-expanded={mobileOpen}
+								aria-controls="mobile-navigation"
+							/>
 						}
 						breadcrumbs={currentBreadcrumbs}
 						actions={
@@ -76,20 +73,16 @@ export function AppShell({ children, breadcrumbs = [] }: AppShellProps) {
 							</>
 						}
 					/>
-					<div className="flex min-h-0 min-w-0 flex-1 px-basalt-space-lg pb-basalt-space-lg md:px-basalt-layout-sm md:pb-basalt-layout-sm">
-						<ContentIsland>{children}</ContentIsland>
-					</div>
+					<ContentIsland>{children}</ContentIsland>
 				</AppMain>
-				{isMobile && (
-					<SidebarDrawer
-						open={mobileOpen}
-						onOpenChange={setMobileOpen}
-						id="mobile-navigation"
-						returnFocusRef={mobileTriggerRef}
-					>
-						<AppSidebar resizable={false} onDismiss={() => setMobileOpen(false)} />
-					</SidebarDrawer>
-				)}
+				<SidebarDrawer
+					open={mobileOpen}
+					onOpenChange={setMobileOpen}
+					id="mobile-navigation"
+					returnFocusRef={mobileTriggerRef}
+				>
+					<AppSidebar resizable={false} onDismiss={() => setMobileOpen(false)} />
+				</SidebarDrawer>
 			</BasaltAppShell>
 		</SidebarProvider>
 	);

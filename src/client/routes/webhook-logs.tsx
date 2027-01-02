@@ -307,24 +307,24 @@ export function WebhookLogsPage() {
 									onOpenChange={(open) => setExpandedId(open ? log.id : null)}
 								>
 									<CollapsibleRowTrigger className="basalt-focus basalt-focus-inset w-full flex flex-col gap-1 md:flex-row md:items-center md:gap-3 px-4 py-3 text-left hover:bg-basalt-hover/50 transition-colors cursor-pointer">
-										<span className="w-20 shrink-0">
+										<span className="md:w-20 md:shrink-0">
 											<Badge {...statusCodeBadgeProps(log.status_code)} className="font-mono">
 												{log.status_code}
 											</Badge>
 										</span>
-										<span className="w-20 shrink-0 text-basalt-xs font-mono text-basalt-muted-foreground">
+										<span className="text-basalt-xs font-mono text-basalt-muted-foreground md:w-20 md:shrink-0">
 											{log.method}
 										</span>
-										<span className="flex-1 min-w-0 truncate text-basalt-xs font-mono text-basalt-foreground">
+										<span className="w-full min-w-0 truncate text-basalt-xs font-mono text-basalt-foreground md:w-auto md:flex-1">
 											{log.path}
 										</span>
-										<span className="w-32 shrink-0 text-basalt-xs text-basalt-muted-foreground truncate">
+										<span className="w-full min-w-0 truncate text-basalt-xs text-basalt-muted-foreground md:w-32 md:shrink-0">
 											{projectMap.get(log.project_id) ?? log.project_id.slice(0, 8)}
 										</span>
-										<span className="w-24 shrink-0 text-basalt-xs text-basalt-muted-foreground text-right tabular-nums">
+										<span className="text-basalt-xs text-basalt-muted-foreground tabular-nums md:w-24 md:shrink-0 md:text-right">
 											{log.duration_ms !== null ? `${log.duration_ms}ms` : "—"}
 										</span>
-										<span className="w-36 shrink-0 text-basalt-xs text-basalt-muted-foreground">
+										<span className="text-basalt-xs text-basalt-muted-foreground md:w-36 md:shrink-0">
 											{formatDate(log.created_at)}
 										</span>
 									</CollapsibleRowTrigger>
@@ -332,7 +332,7 @@ export function WebhookLogsPage() {
 									<CollapsibleContent unstyled>
 										<div className="mx-4 mb-3 rounded-b-basalt-md border border-t-0 border-basalt-border bg-basalt-card px-4 py-3">
 											<div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-												<div>
+												<div className="min-w-0">
 													<span className="text-basalt-xs text-basalt-muted-foreground block mb-1">
 														ID
 													</span>
@@ -341,7 +341,7 @@ export function WebhookLogsPage() {
 													</span>
 												</div>
 												{log.error_code && (
-													<div>
+													<div className="min-w-0">
 														<span className="text-basalt-xs text-basalt-muted-foreground block mb-1">
 															Error Code
 														</span>
@@ -351,7 +351,7 @@ export function WebhookLogsPage() {
 													</div>
 												)}
 												{log.error_message && (
-													<div className="md:col-span-2">
+													<div className="min-w-0 md:col-span-2">
 														<span className="text-basalt-xs text-basalt-muted-foreground block mb-1">
 															Error Message
 														</span>
@@ -361,7 +361,7 @@ export function WebhookLogsPage() {
 													</div>
 												)}
 												{log.ip && (
-													<div>
+													<div className="min-w-0">
 														<span className="text-basalt-xs text-basalt-muted-foreground block mb-1">
 															IP Address
 														</span>
@@ -371,7 +371,7 @@ export function WebhookLogsPage() {
 													</div>
 												)}
 												{log.user_agent && (
-													<div className="md:col-span-2">
+													<div className="min-w-0 md:col-span-2">
 														<span className="text-basalt-xs text-basalt-muted-foreground block mb-1">
 															User Agent
 														</span>
@@ -380,7 +380,7 @@ export function WebhookLogsPage() {
 														</span>
 													</div>
 												)}
-												<div>
+												<div className="min-w-0">
 													<span className="text-basalt-xs text-basalt-muted-foreground block mb-1">
 														Created
 													</span>
@@ -398,7 +398,7 @@ export function WebhookLogsPage() {
 
 					{/* Pagination */}
 					{totalPages > 1 && (
-						<div className="flex items-center justify-between pt-1">
+						<div className="flex flex-wrap items-center justify-between gap-2 pt-1">
 							<span className="text-basalt-xs text-basalt-muted-foreground">
 								Page {page} of {totalPages}
 							</span>

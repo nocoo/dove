@@ -130,8 +130,8 @@ export function ProvidersPage() {
 
 	return (
 		<div className="flex flex-col gap-6">
-			<div className="flex items-center justify-between">
-				<div>
+			<div className="flex flex-wrap items-center justify-between gap-3">
+				<div className="min-w-0">
 					<h1 className="text-basalt-xl md:text-basalt-3xl font-semibold">Providers</h1>
 					<p className="text-basalt-sm text-basalt-muted-foreground mt-1">
 						Outbound email backends. Each project picks one; health here is a cheap probe, not a
@@ -180,7 +180,7 @@ export function ProvidersPage() {
 							<LayerCard key={p.id} asChild>
 								<Link
 									to={`/providers/${p.id}`}
-									className="group block transition-colors hover:bg-basalt-hover/60"
+									className="group block min-w-0 transition-colors hover:bg-basalt-hover/60"
 								>
 									<div className="flex items-center justify-between gap-2">
 										<div className="flex items-center gap-3 min-w-0">

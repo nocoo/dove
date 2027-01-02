@@ -67,8 +67,8 @@ export function TemplatesPage() {
 	return (
 		<div className="flex flex-col gap-6">
 			{/* Header */}
-			<div className="flex items-center justify-between">
-				<div>
+			<div className="flex flex-wrap items-center justify-between gap-3">
+				<div className="min-w-0">
 					<h1 className="text-basalt-xl md:text-basalt-3xl font-semibold">Templates</h1>
 					<p className="text-basalt-sm text-basalt-muted-foreground mt-1">
 						Email templates across all projects.

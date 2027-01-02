@@ -65,7 +65,7 @@ export function ProjectsListSkeleton() {
 	return (
 		<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 			{(["p0", "p1", "p2", "p3", "p4", "p5"] as const).map((id) => (
-				<LayerCard key={id}>
+				<LayerCard key={id} className="min-w-0">
 					<div className="flex items-center gap-3">
 						<Skeleton variant="block" width={32} height={32} className="shrink-0" />
 						<div className="space-y-2 flex-1 min-w-0">
@@ -97,22 +97,22 @@ export function ProjectDetailSkeleton() {
 						<Skeleton width={64} height={12} />
 						<Skeleton variant="block" height={64} />
 					</div>
-					<div className="grid grid-cols-2 gap-4">
-						<div className="space-y-2">
+					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+						<div className="min-w-0 space-y-2">
 							<Skeleton width={80} height={12} />
 							<Skeleton variant="block" height={36} />
 						</div>
-						<div className="space-y-2">
+						<div className="min-w-0 space-y-2">
 							<Skeleton width={80} height={12} />
 							<Skeleton variant="block" height={36} />
 						</div>
 					</div>
-					<div className="grid grid-cols-2 gap-4">
-						<div className="space-y-2">
+					<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+						<div className="min-w-0 space-y-2">
 							<Skeleton width={80} height={12} />
 							<Skeleton variant="block" height={36} />
 						</div>
-						<div className="space-y-2">
+						<div className="min-w-0 space-y-2">
 							<Skeleton width={96} height={12} />
 							<Skeleton variant="block" height={36} />
 						</div>
@@ -185,16 +185,16 @@ export function TemplateDetailSkeleton() {
 	return (
 		<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 			{/* Left: editor */}
-			<div className="flex flex-col gap-6">
+			<div className="flex min-w-0 flex-col gap-6">
 				{/* Settings */}
 				<CardSkeleton>
 					<div className="flex flex-col gap-4">
-						<div className="grid grid-cols-2 gap-4">
-							<div className="space-y-2">
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+							<div className="min-w-0 space-y-2">
 								<Skeleton width={40} height={12} />
 								<Skeleton variant="block" height={36} />
 							</div>
-							<div className="space-y-2">
+							<div className="min-w-0 space-y-2">
 								<Skeleton width={40} height={12} />
 								<Skeleton variant="block" height={36} />
 							</div>
@@ -222,7 +222,7 @@ export function TemplateDetailSkeleton() {
 			</div>
 
 			{/* Right: preview */}
-			<div>
+			<div className="min-w-0">
 				<CardSkeleton>
 					<Skeleton variant="block" height={400} />
 				</CardSkeleton>
@@ -244,12 +244,12 @@ export function NewTemplateFormSkeleton() {
 				<Skeleton variant="block" height={36} />
 			</div>
 			{/* Name + Slug */}
-			<div className="grid grid-cols-2 gap-4">
-				<div className="space-y-2">
+			<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+				<div className="min-w-0 space-y-2">
 					<Skeleton width={40} height={12} />
 					<Skeleton variant="block" height={36} />
 				</div>
-				<div className="space-y-2">
+				<div className="min-w-0 space-y-2">
 					<Skeleton width={40} height={12} />
 					<Skeleton variant="block" height={36} />
 				</div>
@@ -279,7 +279,7 @@ export function NewTemplateFormSkeleton() {
 
 export function LoginSkeleton() {
 	return (
-		<div className="flex min-h-screen items-center justify-center bg-basalt-background">
+		<div className="flex min-h-dvh items-center justify-center bg-basalt-background">
 			<div className="w-full max-w-sm space-y-6 px-6">
 				<div className="flex flex-col items-center gap-3">
 					<Skeleton variant="block" width={80} height={80} className="rounded-basalt-xl" />
@@ -333,7 +333,7 @@ export function LogTableSkeleton({ columns = 5 }: { columns?: number }) {
 	return (
 		<>
 			{/* Filter bar */}
-			<div className="flex gap-2">
+			<div className="flex flex-wrap gap-2">
 				<Skeleton variant="block" width={176} height={34} />
 				<Skeleton variant="block" width={144} height={34} />
 			</div>

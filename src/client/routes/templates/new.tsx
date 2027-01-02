@@ -161,7 +161,7 @@ export function NewTemplatePage() {
 				</div>
 
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-					<div className="flex flex-col gap-2">
+					<div className="flex min-w-0 flex-col gap-2">
 						<Label htmlFor="name">Name</Label>
 						<Input
 							id="name"
@@ -172,7 +172,7 @@ export function NewTemplatePage() {
 							disabled={saving}
 						/>
 					</div>
-					<div className="flex flex-col gap-2">
+					<div className="flex min-w-0 flex-col gap-2">
 						<Label htmlFor="slug">Slug</Label>
 						<Input
 							id="slug"
@@ -216,7 +216,7 @@ export function NewTemplatePage() {
 
 				{/* Variables */}
 				<div className="flex flex-col gap-3">
-					<div className="flex items-center justify-between">
+					<div className="flex flex-wrap items-center justify-between gap-2">
 						<Label>Variables</Label>
 						<Button type="button" variant="outline" size="sm" icon={<Plus />} onClick={addVariable}>
 							Add Variable
@@ -228,7 +228,7 @@ export function NewTemplatePage() {
 							key={v.uid}
 							className="flex items-start gap-2 rounded-basalt-md bg-basalt-secondary p-3"
 						>
-							<div className="grid grid-cols-2 sm:grid-cols-4 gap-2 flex-1">
+							<div className="grid grid-cols-1 sm:grid-cols-4 gap-2 flex-1 min-w-0">
 								<Input
 									size="sm"
 									placeholder="name"
