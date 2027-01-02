@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## v0.5.14
+
+### Changed
+
+- Upgrade `@nocoo/basalt` to `^3.10.5` and polish 6-zone layout & mobile Safari immersion (`viewport-fit=cover`, light/dark `theme-color`, responsive `AppShell`, direct `ContentIsland`, CSS-hidden desktop rail with persistent `SidebarDrawer`, `min-h-dvh`, explicit `grid-cols-1` + `min-w-0`, and mobile log row wrapping) (#777)
+- Upgrade `ws` override from `^8.23.0` to `^8.23.4` (security)
+- Upgrade `marked` from `18.4.4` to `18.4.5`
+- Upgrade `vite` from `8.4.5` to `8.4.6`
+- Upgrade `@vitejs/plugin-react` from `6.3.1` to `6.4.0`
+- Upgrade `cf` from `1.1.0` to `1.4.0`
+
 ## v0.5.13
 
 ### Fixed
