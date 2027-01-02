@@ -46,8 +46,8 @@ export function ProjectsPage() {
 	return (
 		<div className="flex flex-col gap-6">
 			{/* Header */}
-			<div className="flex items-center justify-between">
-				<div>
+			<div className="flex flex-wrap items-center justify-between gap-3">
+				<div className="min-w-0">
 					<h1 className="text-basalt-xl md:text-basalt-3xl font-semibold">Projects</h1>
 					<p className="text-basalt-sm text-basalt-muted-foreground mt-1">
 						Manage email relay projects, quotas, and webhook tokens.
@@ -98,7 +98,7 @@ export function ProjectsPage() {
 							<LayerCard key={project.id} asChild>
 								<Link
 									to={`/projects/${project.id}`}
-									className="group block transition-colors hover:bg-basalt-hover/60"
+									className="group block min-w-0 transition-colors hover:bg-basalt-hover/60"
 								>
 									<div className="flex items-center justify-between gap-2">
 										<div className="flex items-center gap-3 min-w-0">

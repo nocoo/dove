@@ -130,6 +130,7 @@ export function NewProjectPage() {
 							placeholder="noreply"
 							maxLength={64}
 							disabled={saving}
+							className="min-w-0 flex-1"
 						/>
 						<span className="text-basalt-sm text-basalt-muted-foreground shrink-0">
 							@your-domain.com
@@ -155,8 +156,8 @@ export function NewProjectPage() {
 					</p>
 				</div>
 
-				<div className="grid grid-cols-2 gap-4">
-					<div className="flex flex-col gap-2">
+				<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+					<div className="flex min-w-0 flex-col gap-2">
 						<Label htmlFor="quota_daily">Daily Quota</Label>
 						<Input
 							id="quota_daily"
@@ -167,7 +168,7 @@ export function NewProjectPage() {
 							disabled={saving}
 						/>
 					</div>
-					<div className="flex flex-col gap-2">
+					<div className="flex min-w-0 flex-col gap-2">
 						<Label htmlFor="quota_monthly">Monthly Quota</Label>
 						<Input
 							id="quota_monthly"

@@ -60,9 +60,11 @@ const navGroups: NavGroup[] = [
 export function AppSidebar({
 	resizable = true,
 	onDismiss,
+	className,
 }: {
 	resizable?: boolean;
 	onDismiss?: () => void;
+	className?: string;
 }) {
 	const { pathname } = useLocation();
 	const { user } = useAuth();
@@ -105,7 +107,7 @@ export function AppSidebar({
 	);
 
 	return (
-		<Sidebar resizable={resizable}>
+		<Sidebar resizable={resizable} className={className}>
 			<SidebarHeader>
 				<SidebarBrand
 					logo={<img src="/logo-24.png" alt="" />}
